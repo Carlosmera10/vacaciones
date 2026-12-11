@@ -103,10 +103,9 @@ table.t th,table.t td{padding:6px 6px;border-bottom:1px solid var(--line);text-a
 table.t th{color:var(--muted);font-size:12px;font-weight:700}
 /* Calendario anual */
 .year{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
-@media(max-width:600px){.year{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mon{padding:6px 4px 8px}.mg .hd{font-size:9.5px}.d{font-size:11px;border-radius:4px}.mon h4{font-size:13px}}
-.mon{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 8px 10px}
+.mon{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 8px 10px;min-width:0;overflow:hidden}
 .mon h4{margin:0 0 6px;text-align:center;font-size:14px;cursor:pointer;text-transform:capitalize}
-.mg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
 .mg .hd{font-size:11px;text-align:center;color:var(--muted);font-weight:700;padding:2px 0}
 .d{position:relative;aspect-ratio:1/0.82;display:grid;place-items:center;font-size:12.5px;border-radius:6px;cursor:pointer;user-select:none;font-variant-numeric:tabular-nums}
 .d.we{background:var(--we);color:var(--muted)}
@@ -120,6 +119,16 @@ table.t th{color:var(--muted);font-size:12px;font-weight:700}
 .d.today{outline:2px solid var(--accent)!important;outline-offset:-2px}
 .d.sel{outline:2.5px solid var(--ink)!important;outline-offset:-2.5px}
 .d.blank{cursor:default}
+@media(max-width:600px){
+  .year{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .mon{padding:5px 3px 6px;border-radius:10px}
+  .mon h4{font-size:13px;margin-bottom:3px}
+  .mg{gap:1px}
+  .mg .hd{font-size:9px;padding:0}
+  .d{font-size:10.5px;border-radius:3px;aspect-ratio:auto;height:19px;letter-spacing:-.3px}
+  .d.tt:after{left:25%;right:25%;bottom:1px;height:2px}
+}
+@media(max-width:340px){.d{font-size:9.5px;height:17px}.mg .hd{font-size:8px}}
 /* Mes */
 .mbig{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .mbig .hd{text-align:center;font-size:12px;font-weight:700;color:var(--muted)}
@@ -181,6 +190,8 @@ details.norm li{margin:3px 0}
 .sal.zero .sal-n{color:var(--muted)}
 .sal-s{font-size:12px;color:var(--muted);line-height:1.35}
 .sal-s b{color:var(--ink)}
+.sal-mob{display:none}
+@media(max-width:600px){.sal-det{display:none}.sal-mob{display:inline}}
 .salx{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-2px 0 12px}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:600}
 .pill.bad{border-color:var(--bad);color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--card))}
@@ -559,8 +570,9 @@ function saldoStrip(Y,opts={}){
     return h('div',{class:'sal'+(fp<0?' over':fp===0?' zero':''),style:`--c:var(${TYPES[p].cv})`},
       h('div',{class:'sal-l'},title),
       h('div',{class:'sal-n'},fp<0?`+${-fp}`:String(fp),h('small',null,fp<0?'te pasas':(fp===1?'disponible':'disponibles'))),
-      h('div',{class:'sal-s'},'De ',h('b',null,String(T)),`: ${u.ok} concedidos`,u.sol?`, ${u.sol} solicitados`:'',u.plan?h('span',null,', ',h('b',null,`${u.plan} planificados`)):'',
-        u.plan?h('div',null,`Sin contar lo planificado: ${f}`):null)); };
+      h('div',{class:'sal-s'},'De ',h('b',null,String(T)),h('span',{class:'sal-det'},`: ${u.ok} concedidos`,u.sol?`, ${u.sol} solicitados`:'',u.plan?h('span',null,', ',h('b',null,`${u.plan} planificados`)):''),
+        h('span',{class:'sal-mob'},u.plan?` · ${u.plan} plan.`:''),
+        u.plan?h('div',{class:'sal-det'},`Sin contar lo planificado: ${f}`):null)); };
   const pools=[card('vac',`Vacaciones ${Y}`),card('ap',`Asuntos part. ${Y}`)];
   if(c.A.tot.adic>0||c.use.adic.ok+c.use.adic.sol+c.use.adic.plan>0) pools.push(card('adic',`Adicionales ${Y}`));
   // año anterior todavía en plazo
