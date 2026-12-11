@@ -147,7 +147,7 @@ table.t th{color:var(--muted);font-size:12px;font-weight:700}
 .strip{display:flex;height:26px;border-radius:7px;overflow:hidden;border:1px solid var(--line)}
 .strip i{flex:1}
 /* Diálogo */
-dialog{border:0;border-radius:18px;padding:0;background:var(--card);color:var(--ink);width:min(560px,96vw);max-height:92vh;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog{border:0;border-radius:18px;padding:0;background:var(--card);color:var(--ink);width:min(660px,96vw);max-height:92vh;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 dialog::backdrop{background:rgba(10,16,24,.45)}
 .dlg{padding:16px;display:flex;flex-direction:column;gap:12px;overflow:auto;max-height:92vh}
 .dlg h2{margin:0;display:flex;align-items:center;gap:8px}
@@ -668,19 +668,31 @@ function miniMonth(Y,m){
 }
 function selBar(){
   if(!sel) return null;
-  return h('div',{class:'selbar'},h('span',null,sel.a?(sel.b?`Del ${fmtY(sel.a)} al ${fmtY(sel.b)} · ${countHabiles(sel.a,sel.b)} hábiles`:`Inicio: ${fmtY(sel.a)}. Toca el último día.`):'Toca el primer día del permiso.'),h('span',{class:'spacer'}),
-    sel.a?h('button',{class:'btn sm',onclick:()=>{ const s=sel; sel=null; editEntry(null,{start:s.a,end:s.b||s.a}); render(); }},'Crear permiso'):null,
+  return h('div',{class:'selbar'},h('span',null,sel.a?`Desde el ${fmtY(sel.a)}. Ahora toca el último día que quieres estar fuera (o el mismo día si es solo uno).`:'Toca el primer día que quieres estar fuera.'),h('span',{class:'spacer'}),
     h('button',{class:'btn sm',onclick:()=>{ sel=null; render(); }},'Cancelar'));
 }
+function startSel(){ sel={a:null,b:null}; render(); }
 function dayClick(d){
-  if(sel){ if(!sel.a||sel.b){ sel={a:d,b:null}; } else if(d<sel.a){ sel={a:d,b:null}; } else { sel.b=d; } render(); return; }
+  if(sel){
+    if(!sel.a||d<sel.a){ sel={a:d,b:null}; render(); return; }
+    const a=sel.a; sel=null; render(); planRange(a,d); return;
+  }
   daySheet(d);
+}
+/* Planificar un periodo elegido en el calendario: la app decide qué días pedir y de qué tipo */
+function planRange(a,b){
+  if(diff(a,b)>120){ toast('Elige un periodo de 4 meses como máximo'); return; }
+  const r=simulate(a,b,yearOf(a));
+  openDlg(h('h2',null,'Planificar periodo'),
+    h('div',{class:'small muted',style:'margin-top:-6px'},`Del ${fmtY(a)} al ${fmtY(b)} · ${pl(diff(a,b)+1,'día','días')} fuera · cargo a ${r.Y}`),
+    simView(r,true),
+    h('div',{class:'row'},h('button',{class:'btn sm',onclick:()=>editEntry(null,{start:a,end:b})},'Prefiero elegir yo el tipo de permiso'),h('span',{class:'spacer'}),h('button',{class:'btn',onclick:closeDlg},'Cerrar')));
 }
 function vYear(v){
   const Y=ui.year;
   v.append(selBar()||'',saldoStrip(Y),h('div',{class:'row',style:'margin-bottom:10px'},h('h2',{style:'margin:0'},`Calendario ${Y}`),h('span',{class:'spacer'}),
-    h('button',{class:'btn sm',onclick:()=>{ sel={a:null,b:null}; render(); }},'Seleccionar rango'),
-    h('button',{class:'btn pri sm',onclick:()=>editEntry(null,{start:`${Y}-${pad(ui.month)}-01`})},'+ Permiso')),
+    h('button',{class:'btn pri sm',onclick:startSel},'✦ Planificar periodo'),
+    h('button',{class:'btn sm',onclick:()=>editEntry(null,{start:`${Y}-${pad(ui.month)}-01`})},'+ Permiso')),
     h('div',{class:'card',style:'margin-bottom:12px;padding:10px'},legend()),
     h('div',{class:'year'},Array.from({length:12},(_,i)=>miniMonth(Y,i+1))));
 }
@@ -712,7 +724,7 @@ function vMonth(v){
   v.append(selBar()||'',saldoStrip(Y),
     h('div',{class:'row',style:'margin-bottom:10px'},h('button',{class:'btn sm',onclick:()=>nav(-1),title:'Mes anterior'},'‹'),h('h2',{style:'margin:0;text-transform:capitalize;min-width:150px;text-align:center'},title),h('button',{class:'btn sm',onclick:()=>nav(1),title:'Mes siguiente'},'›'),
       h('button',{class:'btn sm',onclick:()=>{ ui.month=+today().slice(5,7); ui.year=yearOf(today()); saveUi(); render(); }},'Hoy'),
-      h('span',{class:'spacer'}),h('button',{class:'btn sm',onclick:()=>{ sel={a:null,b:null}; render(); }},'Seleccionar rango'),h('button',{class:'btn pri sm',onclick:()=>editEntry(null,{start:`${Y}-${pad(m)}-01`})},'+ Permiso')),
+      h('span',{class:'spacer'}),h('button',{class:'btn pri sm',onclick:startSel},'✦ Planificar periodo'),h('button',{class:'btn sm',onclick:()=>editEntry(null,{start:`${Y}-${pad(m)}-01`})},'+ Permiso')),
     two?h('div',{class:'months2'},monthCard(Y,m),monthCard(Y2,m2)):monthCard(Y,m),
     h('div',{class:'card',style:'padding:10px;margin-top:12px'},legend()));
 }
@@ -905,7 +917,7 @@ function vPlan(v){
   const br=bridges(Y,useTT);
   v.append(h('div',{class:'grid'},
     h('div',{class:'card'},h('h2',null,'Simulador de estancia (piso de la playa)'),
-      h('p',{class:'small muted',style:'margin-top:0'},'Elige cuándo quieres estar fuera. Los días de teletrabajo los trabajas desde allí; la app calcula qué días pedir para cubrir los de oficina gastando lo mínimo y cumpliendo las reglas (sueltos ≤ 5, periodos ≥ 5 días hábiles seguidos).'),
+      h('p',{class:'small muted',style:'margin-top:0'},'También puedes hacerlo desde Mes o Año con «✦ Planificar periodo»: tocas el primer y el último día. Elige cuándo quieres estar fuera. Los días de teletrabajo los trabajas desde allí; la app calcula qué días pedir para cubrir los de oficina gastando lo mínimo y cumpliendo las reglas (sueltos ≤ 5, periodos ≥ 5 días hábiles seguidos).'),
       h('div',{class:'fg'},h('label',{class:'f'},'Desde',fFrom),h('label',{class:'f'},'Hasta',fTo)),
       h('div',{class:'row',style:'margin:8px 0'},...[['Julio',`${Y}-07-01`,`${Y}-07-31`],['Agosto',`${Y}-08-01`,`${Y}-08-31`],['Jul + ago',`${Y}-07-01`,`${Y}-08-31`],['Verano',`${Y}-06-16`,`${Y}-09-15`]].map(([l,a,b])=>h('button',{class:'btn sm',onclick:()=>{ fFrom.value=a; fTo.value=b; runSim(); }},l))),
       out),
@@ -933,7 +945,7 @@ function addBridge(o,Y){
   }
   render(); toast(`Planificado: ${o.needs.map(fmt).join(', ')}. Revísalo en el calendario.`);
 }
-function simView(r){
+function simView(r,inDlg){
   if(!r.need.length) return h('div',{class:'alert info'},'No tienes días de oficina en ese rango: ya está cubierto con fines de semana, festivos, teletrabajo y permisos.');
   const K={per:['Periodo de vacaciones','--vac'],suelto:['Vacaciones sueltas','--vac'],ap:['Asuntos particulares','--ap'],merge:['Vacaciones (se unen a un periodo ya pedido)','--vac']};
   const saved=r.allIn-r.cost;
@@ -957,7 +969,7 @@ function simView(r){
           if(nAP<days.length){ upsert('entries',{id:uid(),type:'adic',start:days[nAP],end:days[days.length-1],status:'plan',cargo:r.Y,note:'Playa',label:''}); adicLeft-=days.length-nAP; }
         } else upsert('entries',{id:uid(),type:'vac',start:b.start,end:b.end,status:'plan',cargo:r.Y,note:'Playa',label:''});
       }
-      render(); toast('Añadido como planificado. Cámbialo a «Solicitado» cuando lo pidas en el portal.');
+      if(inDlg) closeDlg(); render(); toast('Añadido como planificado. Cámbialo a «Solicitado» cuando lo pidas en el portal.');
     }},'Añadir al calendario como planificado')));
   return box;
 }
@@ -1030,7 +1042,9 @@ function vSettings(v){
       h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'btn sm',onclick:()=>{ upsert('ttRules',{id:uid(),from:`${Y}-06-16`,to:`${Y}-09-15`,days:[0,4]}); render(); }},'+ Añadir tramo')),
       ovs.length?h('div',null,h('h3',null,`Cambios de un día en ${Y}`),h('div',{class:'list'},ovs.map(o=>h('div',{class:'item',style:'cursor:default'},h('div',{class:'t'},h('b',null,fmtY(o.date)),h('span',{class:'small muted'},o.tt?'Teletrabajo':'Oficina')),h('button',{class:'btn sm',onclick:()=>{ remove('ttOv',o.id); render(); }},'Quitar'))))):null),
     h('div',{class:'card'},h('h2',null,`Festivos ${Y}`),
-      h('p',{class:'hint',style:'margin-top:0'},'Los días 24 y 31 de diciembre se tratan siempre como no laborables (oficinas cerradas). Vienen cargados los de Madrid capital de 2026 y 2027.'),
+      h('p',{class:'hint',style:'margin-top:0'},'Los días 24 y 31 de diciembre se tratan siempre como no laborables (oficinas cerradas).'),
+      h('label',{class:'row small',style:'margin-bottom:8px;cursor:pointer'},h('input',{type:'checkbox',checked:state.settings.autoFest!==false,onchange:ev=>{ state.settings=Object.assign({},state.settings,{autoFest:ev.target.checked,updatedAt:nowIso()}); save(); if(ev.target.checked) autoFestivos(); render(); }}),
+        h('span',null,h('b',null,'Festivos de Madrid capital automáticos'),' · añade solos los del año pasado, el actual y el siguiente en cuanto se publican',festStatus.src?` (fuente: ${festStatus.src}${festStatus.when?', '+fmtN(festStatus.when):''})`:'','. Si quitas uno, no vuelve a aparecer.')),
       fests.length?h('div',{class:'list'},fests.map(f=>h('div',{class:'item',style:'cursor:default'},h('span',{class:'sw',style:'background:var(--fest)'}),h('div',{class:'t'},h('b',null,fmtY(f.date)),h('span',{class:'small muted'},f.name+({nac:' · nacional',aut:' · autonómico',loc:' · local'}[f.type]||''))),h('button',{class:'btn sm danger',onclick:()=>{ remove('festivos',f.id); render(); }},'Quitar')))):h('div',{class:'empty'},`No hay festivos de ${Y}. Añádelos para que se calculen bien los días hábiles.`),
       h('div',{class:'row',style:'margin-top:8px'},h('div',{style:'flex:1;min-width:140px'},nfD),h('div',{style:'flex:2;min-width:160px'},nfN),h('button',{class:'btn sm',onclick:()=>{ if(!isoDate(nfD.value)) return toast('Elige la fecha'); upsert('festivos',{id:'f-'+nfD.value,date:nfD.value,name:nfN.value.trim()||'Festivo',type:'loc'}); render(); }},'+ Añadir')),
       h('button',{class:'btn sm pri',style:'margin-top:8px;margin-right:6px',onclick:()=>importFestDlg(Y)},'Importar festivos…'),
@@ -1094,6 +1108,27 @@ function parseText(t,Y){
       out.push({date:f.date,name:(name||'Festivo').slice(0,70),type:typeFrom(line)}); });
   }
   return out;
+}
+/* Festivos de Madrid capital automáticos: fichero festivos-madrid.json del propio repositorio (si existe),
+   calendario .ics del Ayuntamiento (si el navegador deja leerlo) y, si no, los que vienen en la app */
+const festStatus={src:'',when:''};
+async function autoFestivos(){
+  if(state.settings.autoFest===false) return;
+  const t=today(), years=[yearOf(t)-1,yearOf(t),yearOf(t)+1];
+  const has=Y=>live(state.festivos).filter(f=>yearOf(f.date)===Y).length;
+  const got={};
+  try{ const r=await fetch('festivos-madrid.json',{cache:'no-store'}); if(r.ok){ const j=await r.json(); Object.entries(j.years||{}).forEach(([y,l])=>got[y]=l); festStatus.src='Ayuntamiento de Madrid (datos abiertos)'; festStatus.when=j.actualizado||''; } }catch(e){}
+  for(const Y of years){
+    if(got[Y]||has(Y)>=10) continue;
+    if(MADRID_ICS[Y]){ try{ const r=await fetch(MADRID_ICS[Y],{cache:'no-store'}); if(r.ok){ const l=parseICS(await r.text()); if(l.length>=10){ got[Y]=l; festStatus.src='Ayuntamiento de Madrid (datos abiertos)'; } } }catch(e){} }
+    if(!got[Y]&&FEST_MADRID[Y]) got[Y]=festSeed(Y);
+  }
+  let n=0; const ids=new Set(state.festivos.map(f=>f.id)), dates=new Set(live(state.festivos).map(f=>f.date));
+  for(const [y,l] of Object.entries(got)){
+    for(const f of l){ const id='f-'+f.date; if(ids.has(id)||dates.has(f.date)||!isoDate(f.date)) continue;
+      state.festivos.push({id,date:f.date,name:f.name||'Festivo',type:f.type||(nationalFixed(yearOf(f.date)).includes(f.date)?'nac':''),auto:true,updatedAt:nowIso()}); ids.add(id); dates.add(f.date); n++; }
+  }
+  if(n){ save(); if(!$('dlg').open) render(); toast(`${pl(n,'festivo de Madrid añadido','festivos de Madrid añadidos')} automáticamente`); }
 }
 function importFestDlg(Y){
   const ta=h('textarea',{rows:5,placeholder:'Pega aquí el texto del BOE, del BOCM o de cualquier web con la lista de festivos…'});
@@ -1256,6 +1291,7 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&sel){ sel=null; re
 setSyncStatus(syncCfg?'ok':'off');
 if(firstRun) save();
 render();
+autoFestivos();
 if(syncCfg){ startSyncTimer(); syncNow({quiet:true}); }
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/[?&]nosw\b/.test(location.search)) navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 </script>
