@@ -36,13 +36,13 @@ header.top h1{font-size:18px;margin:0;font-weight:700;letter-spacing:-.2px;flex:
 .ysel span{font-weight:700;min-width:44px;text-align:center}
 .syncdot{width:10px;height:10px;border-radius:50%;background:var(--line);flex:none}
 .syncdot.ok{background:var(--ok)}.syncdot.busy{background:var(--warn)}.syncdot.err{background:var(--bad)}
-main{min-width:0;overflow-x:hidden;padding:14px;padding-bottom:calc(84px + env(safe-area-inset-bottom));max-width:1180px;width:100%;margin:0 auto}
+main{min-width:0;overflow-x:hidden;padding:14px;padding-bottom:calc(84px + env(safe-area-inset-bottom));max-width:1640px;width:100%;margin:0 auto}
 nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:30;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:4px 2px calc(4px + env(safe-area-inset-bottom))}
 nav.tabs button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0;font-size:11px;color:var(--muted);cursor:pointer;border-radius:10px}
 nav.tabs button .ic{font-size:19px;line-height:1}
 nav.tabs button.on{color:var(--accent);font-weight:700}
 @media(min-width:900px){
-  .app{grid-template-columns:210px 1fr}
+  .app{grid-template-columns:200px 1fr;grid-template-rows:auto 1fr}
   nav.tabs{position:sticky;top:0;height:100vh;flex-direction:column;justify-content:flex-start;gap:4px;border-top:0;border-right:1px solid var(--line);padding:70px 10px 10px;grid-row:1/3}
   nav.tabs button{flex:none;flex-direction:row;gap:10px;font-size:15px;padding:10px 12px;justify-content:flex-start}
   nav.tabs button.on{background:var(--soft)}
@@ -58,6 +58,7 @@ h3{font-size:15px;margin:14px 0 8px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .spacer{flex:1}
 .btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 13px;cursor:pointer;font-weight:600}
+a.btn{text-decoration:none;color:inherit;display:inline-block}
 .btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .btn.danger{color:var(--bad)}
 .btn.sm{padding:5px 10px;font-size:13px}
@@ -169,6 +170,34 @@ details.norm li{margin:3px 0}
 .selbar{position:sticky;top:58px;z-index:5;background:var(--accent);color:var(--accent-ink);border-radius:12px;padding:8px 12px;margin-bottom:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .selbar .btn{background:var(--card);color:var(--ink);border:0}
 .empty{padding:20px;text-align:center;color:var(--muted)}
+/* Saldo */
+.saldo{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;margin-bottom:12px}
+.sal{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:14px;padding:10px 12px;box-shadow:var(--shadow);min-width:0}
+.sal-l{font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
+.sal-n{font-size:38px;font-weight:800;line-height:1.05;letter-spacing:-1px;margin:2px 0}
+.sal-n small{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:0;margin-left:5px}
+.sal.over{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 7%,var(--card))}
+.sal.over .sal-n{color:var(--bad)}
+.sal.zero .sal-n{color:var(--muted)}
+.sal-s{font-size:12px;color:var(--muted);line-height:1.35}
+.sal-s b{color:var(--ink)}
+.salx{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-2px 0 12px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:600}
+.pill.bad{border-color:var(--bad);color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--card))}
+.pill.good{border-color:color-mix(in srgb,var(--ok) 50%,transparent);color:var(--ok)}
+.pill.warn{border-color:color-mix(in srgb,var(--warn) 50%,transparent);color:var(--warn)}
+.pill button{border:0;background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:3px 10px;font-weight:700;cursor:pointer;font-size:12.5px}
+@media(max-width:600px){.saldo{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}.sal{padding:7px 8px;border-top-width:4px}.sal-n{font-size:27px}.sal-n small{display:block;margin:0;font-size:10.5px}.sal-l{font-size:10px;letter-spacing:0}.sal-s{font-size:10.5px}.salx{gap:4px}.pill{font-size:11.5px;padding:3px 8px}}
+.months2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.months2 .cell{min-height:86px}
+.mtitle{text-align:center;font-weight:800;font-size:16px;text-transform:capitalize;margin:0 0 6px}
+.mstats{font-size:12.5px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+.mstats b{color:var(--ink)}
+.chg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chg .list{border:1px solid var(--line);border-radius:10px;padding:2px 8px}
+.issues{border:1px solid var(--bad);background:color-mix(in srgb,var(--bad) 7%,var(--card));border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;font-size:13.5px}
+.fimp label.chk{display:flex;gap:8px;align-items:center;padding:5px 2px;border-bottom:1px solid var(--line);font-size:13.5px}
+textarea{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px 10px;width:100%;font:inherit}
 </style>
 </head>
 <body>
@@ -524,28 +553,48 @@ function offStats(Y){
   }
   return {cnt,top:runs.filter(r=>r.perm>0).sort((a,b)=>b.n-a.n).slice(0,4)};
 }
+function saldoStrip(Y,opts={}){
+  const c=calcYear(Y), nat=calcNatural(Y), t=today();
+  const card=(p,title)=>{ const T=c.A.tot[p], u=c.use[p], fp=c.freePlan[p], f=c.free[p];
+    return h('div',{class:'sal'+(fp<0?' over':fp===0?' zero':''),style:`--c:var(${TYPES[p].cv})`},
+      h('div',{class:'sal-l'},title),
+      h('div',{class:'sal-n'},fp<0?`+${-fp}`:String(fp),h('small',null,fp<0?'te pasas':(fp===1?'disponible':'disponibles'))),
+      h('div',{class:'sal-s'},'De ',h('b',null,String(T)),`: ${u.ok} concedidos`,u.sol?`, ${u.sol} solicitados`:'',u.plan?h('span',null,', ',h('b',null,`${u.plan} planificados`)):'',
+        u.plan?h('div',null,`Sin contar lo planificado: ${f}`):null)); };
+  const pools=[card('vac',`Vacaciones ${Y}`),card('ap',`Asuntos part. ${Y}`)];
+  if(c.A.tot.adic>0||c.use.adic.ok+c.use.adic.sol+c.use.adic.plan>0) pools.push(card('adic',`Adicionales ${Y}`));
+  // año anterior todavía en plazo
+  const cp=calcYear(Y-1), prevOpen=t<=cp.dl&&t>=`${Y}-01-01`;
+  if(prevOpen&&POOLS.some(p=>cp.freePlan[p]!==0)){
+    const fpv=POOLS.reduce((s,p)=>s+cp.freePlan[p],0);
+    pools.push(h('div',{class:'sal'+(fpv<0?' over':''),style:'--c:var(--vacprev)'},h('div',{class:'sal-l'},`Del año ${Y-1}`),h('div',{class:'sal-n'},String(fpv),h('small',null,'disponibles')),
+      h('div',{class:'sal-s'},POOLS.filter(p=>cp.freePlan[p]).map(p=>`${cp.freePlan[p]} ${({vac:'vac.',adic:'adic.',ap:'AP'})[p]}`).join(' · '),h('div',null,'Hasta el ',h('b',null,fmtN(cp.dl))))));
+  }
+  pools.push(h('div',{class:'sal'+(nat.enf>4?' over':''),style:'--c:var(--enf)'},h('div',{class:'sal-l'},`Enfermedad ${Y}`),h('div',{class:'sal-n'},String(Math.max(0,4-nat.enf)),h('small',null,'de 4 libres')),h('div',{class:'sal-s'},nat.enf?`Usados ${nat.enf}`:'Sin usar',' · máx. 3 seguidos')));
+  // estado del plan
+  const W=[...c.W,...nat.W].filter(w=>w.lv!=='info');
+  const nPlan=c.use.vac.plan+c.use.ap.plan+c.use.adic.plan;
+  const pills=[h('span',{class:'pill'+(c.clsAll.sueltos>5?' bad':'')},`Días sueltos ${c.clsAll.sueltos} / 5`),
+    h('span',{class:'pill'+(c.summer>=c.halfNeed?' good':'')},`Verano ${c.summer} / mín. ${c.halfNeed}`),
+    h('span',{class:'pill'},`Plazo ${fmtN(c.dl)}`)];
+  if(W.length) pills.unshift(h('span',{class:'pill bad'},`⚠ ${pl(W.length,'problema','problemas')}`,nPlan?h('button',{onclick:()=>openOptimizer(Y)},'Optimizar'):h('button',{onclick:()=>go('home')},'Ver')));
+  else if(nPlan) pills.unshift(h('span',{class:'pill good'},'✓ El plan cumple las reglas'));
+  return h('div',null,h('div',{class:'saldo'},pools),h('div',{class:'salx'},pills));
+}
 function vHome(v){
   const Y=ui.year, c=calcYear(Y), nat=calcNatural(Y), t=today();
   const W=[...c.W,...nat.W];
   // Año anterior en plazo
   const cp=calcYear(Y-1), prevOpen=t<=cp.dl&&t>=`${Y}-01-01`;
-  if(prevOpen){ const left=POOLS.reduce((s,p)=>s+Math.max(0,cp.freePlan[p]),0); if(left>0) W.unshift({lv:'warn',t:`De ${Y-1} te quedan ${left} días sin planificar (${['vac','adic','ap'].filter(p=>cp.freePlan[p]>0).map(p=>cp.freePlan[p]+' '+({vac:'vac.',adic:'adic.',ap:'AP'})[p]).join(', ')}). Plazo: ${fmtN(cp.dl)}.`}); }
+  if(false&&prevOpen){ const left=POOLS.reduce((s,p)=>s+Math.max(0,cp.freePlan[p]),0); if(left>0) W.unshift({lv:'warn',t:`De ${Y-1} te quedan ${left} días sin planificar (${['vac','adic','ap'].filter(p=>cp.freePlan[p]>0).map(p=>cp.freePlan[p]+' '+({vac:'vac.',adic:'adic.',ap:'AP'})[p]).join(', ')}). Plazo: ${fmtN(cp.dl)}.`}); }
   const leftY=POOLS.reduce((s,p)=>s+Math.max(0,c.freePlan[p]),0);
   if(leftY>0&&t>`${Y}-09-30`&&t<=c.dl) W.push({lv:'info',t:`Te quedan ${leftY} días de ${Y} sin planificar. Último día para disfrutarlos: ${fmtN(c.dl)} (${diff(t,c.dl)} días).`});
   if(c.summer<c.halfNeed&&Y>=yearOf(t)) W.push({lv:'info',t:`Al menos la mitad de las vacaciones (${c.halfNeed} días) deben ir entre el 16 de junio y el 15 de septiembre, salvo que tu calendario laboral diga otra cosa. Llevas ${c.summer}.`});
   v.append(h('div',{class:'grid'},
     h('div',{class:'card'},
       h('div',{class:'row'},h('h2',{style:'margin:0'},`Saldo ${Y}`),h('span',{class:'spacer'}),h('button',{class:'btn pri sm',onclick:()=>editEntry(null,{start:t>=`${Y}-01-01`&&t<=`${Y}-12-31`?t:`${Y}-01-02`})},'+ Añadir permiso')),
-      h('p',{class:'hint',style:'margin:4px 0 10px'},'Número grande: días libres contando también lo planificado.'),
-      h('div',{class:'kpis'},
-        poolCard(c,'vac','Vacaciones'),poolCard(c,'ap','Asuntos particulares'),
-        c.A.tot.adic>0||c.use.adic.ok+c.use.adic.sol+c.use.adic.plan>0?poolCard(c,'adic','Adicionales'):null,
-        h('div',{class:'kpi',style:'--c:var(--enf)'},h('span',{class:'l'},'Enfermedad sin baja'),h('b',null,String(nat.enf),h('span',{class:'small muted',style:'font-size:14px;font-weight:600'},' / 4')),h('span',{class:'s'},'Máx. 4 al año, 3 seguidos'))),
-      h('div',{class:'row small',style:'margin-top:10px;gap:14px'},
-        h('span',null,'Días sueltos de vacaciones: ',h('b',null,`${c.clsAll.sueltos} / 5`)),
-        h('span',null,'En periodos: ',h('b',null,String(c.clsAll.chains.filter(x=>x.period).reduce((s,x)=>s+x.n,0)))),
-        h('span',null,'Verano (16 jun–15 sep): ',h('b',{style:`color:var(${c.summer>=c.halfNeed?'--ok':'--warn'})`},`${c.summer}`),` (mín. ${c.halfNeed})`),
-        h('span',null,'Plazo: ',h('b',null,fmtN(c.dl))))),
+      h('p',{class:'hint',style:'margin:4px 0 10px'},'El número grande es lo que te queda por planificar (ya descontado lo concedido, lo solicitado y lo planificado).'),
+      saldoStrip(Y)),
     h('div',{class:'grid g2'},
       h('div',{class:'card'},h('h2',null,'Avisos'),alertsBox(W)),
       nextCard(Y)),
@@ -629,35 +678,46 @@ function dayClick(d){
 }
 function vYear(v){
   const Y=ui.year;
-  v.append(selBar()||'',h('div',{class:'row',style:'margin-bottom:10px'},h('h2',{style:'margin:0'},`Calendario ${Y}`),h('span',{class:'spacer'}),
+  v.append(selBar()||'',saldoStrip(Y),h('div',{class:'row',style:'margin-bottom:10px'},h('h2',{style:'margin:0'},`Calendario ${Y}`),h('span',{class:'spacer'}),
     h('button',{class:'btn sm',onclick:()=>{ sel={a:null,b:null}; render(); }},'Seleccionar rango'),
     h('button',{class:'btn pri sm',onclick:()=>editEntry(null,{start:`${Y}-${pad(ui.month)}-01`})},'+ Permiso')),
     h('div',{class:'card',style:'margin-bottom:12px;padding:10px'},legend()),
     h('div',{class:'year'},Array.from({length:12},(_,i)=>miniMonth(Y,i+1))));
 }
 /* ---------- Mes ---------- */
-function vMonth(v){
-  const Y=ui.year, m=ui.month, first=`${Y}-${pad(m)}-01`, n=lastDay(Y,m);
-  const nav=d=>{ let mm=ui.month+d, yy=ui.year; if(mm<1){ mm=12; yy--; } if(mm>12){ mm=1; yy++; } ui.month=mm; ui.year=yy; saveUi(); render(); };
+function monthCard(Y,m,big){
+  const first=`${Y}-${pad(m)}-01`, n=lastDay(Y,m), last=`${Y}-${pad(m)}-${pad(n)}`;
   const g=h('div',{class:'mbig'},DIA.map(x=>h('span',{class:'hd'},x)));
-  const start=add(first,-dow(first)), endD=add(`${Y}-${pad(m)}-${pad(n)}`,6-dow(`${Y}-${pad(m)}-${pad(n)}`));
-  let st={perm:0,tt:0,fest:0,office:0};
+  const start=add(first,-dow(first)), endD=add(last,6-dow(last));
+  const st={perm:0,tt:0,fest:0,office:0};
   for(let d=start;d<=endD;d=add(d,1)){
     const out=+d.slice(5,7)!==m, es=entriesOn(d), f=festOf(d), tt=isTT(d)&&!es.length;
     if(!out){ if(isHabil(d)){ if(es.length) st.perm++; else if(tt) st.tt++; else st.office++; } else if(f&&!isWE(d)) st.fest++; }
     const cls=['cell']; if(isWE(d)) cls.push('we'); if(f) cls.push('fest'); if(tt) cls.push('ttc'); if(out) cls.push('out'); if(d===today()) cls.push('today');
     if(sel&&sel.a&&((sel.b&&d>=sel.a&&d<=sel.b)||d===sel.a)) cls.push('sel');
     g.append(h('div',{class:cls.join(' '),onclick:()=>dayClick(d)},h('span',{class:'n'},String(+d.slice(8))),
-      f?h('span',{class:'fl'},f.name):null,
-      ...es.map(e=>h('span',{class:'lab'+(e.status==='plan'?' plan':''),style:`background:${colorOf(e)}`,title:labelOf(e)},shortOf(e)+(e.status==='sol'?' ⏳':e.status==='plan'?' ✎':''))),
-      tt?h('span',{class:'ttl',title:'Teletrabajo'},'⌂ TT'):null));
+      f&&!out?h('span',{class:'fl'},f.name):null,
+      ...(out?[]:es.map(e=>h('span',{class:'lab'+(e.status==='plan'?' plan':''),style:`background:${colorOf(e)}`,title:labelOf(e)+' · '+STATUS[e.status]},shortOf(e)+(e.status==='sol'?' ⏳':e.status==='plan'?' ✎':'')))),
+      tt&&!out?h('span',{class:'ttl',title:'Teletrabajo'},'⌂ TT'):null));
   }
-  v.append(selBar()||'',h('div',{class:'row',style:'margin-bottom:10px'},h('button',{class:'btn sm',onclick:()=>nav(-1)},'‹'),h('h2',{style:'margin:0;text-transform:capitalize;min-width:150px;text-align:center'},`${MES[m-1]} ${Y}`),h('button',{class:'btn sm',onclick:()=>nav(1)},'›'),
-    h('span',{class:'spacer'}),h('button',{class:'btn sm',onclick:()=>{ sel={a:null,b:null}; render(); }},'Seleccionar rango'),h('button',{class:'btn pri sm',onclick:()=>editEntry(null,{start:`${Y}-${pad(m)}-01`})},'+ Permiso')),
-    h('div',{class:'card',style:'padding:10px'},g),
-    h('div',{class:'row small',style:'margin:10px 2px;gap:14px'},h('span',null,'Días de oficina: ',h('b',null,String(st.office))),h('span',null,'Teletrabajo: ',h('b',null,String(st.tt))),h('span',null,'Permisos: ',h('b',null,String(st.perm))),h('span',null,'Festivos entre semana: ',h('b',null,String(st.fest)))),
-    h('div',{class:'card',style:'padding:10px'},legend()));
+  return h('div',{class:'card',style:'padding:10px'},h('div',{class:'mtitle'},`${MES[m-1]} ${Y}`),g,
+    h('div',{class:'mstats'},h('span',null,'Oficina ',h('b',null,String(st.office))),h('span',null,'Teletrabajo ',h('b',null,String(st.tt))),h('span',null,'Permisos ',h('b',null,String(st.perm))),h('span',null,'Festivos ',h('b',null,String(st.fest)))));
 }
+const twoMonths=()=>window.innerWidth>=1100;
+function vMonth(v){
+  const Y=ui.year, m=ui.month, two=twoMonths();
+  const nav=d=>{ let mm=ui.month+d, yy=ui.year; if(mm<1){ mm=12; yy--; } if(mm>12){ mm=1; yy++; } ui.month=mm; ui.year=yy; saveUi(); render(); };
+  const m2=m===12?1:m+1, Y2=m===12?Y+1:Y;
+  const title=two?`${MES[m-1]}${Y2!==Y?' '+Y:''} – ${MES[m2-1]} ${Y2}`:`${MES[m-1]} ${Y}`;
+  v.append(selBar()||'',saldoStrip(Y),
+    h('div',{class:'row',style:'margin-bottom:10px'},h('button',{class:'btn sm',onclick:()=>nav(-1),title:'Mes anterior'},'‹'),h('h2',{style:'margin:0;text-transform:capitalize;min-width:150px;text-align:center'},title),h('button',{class:'btn sm',onclick:()=>nav(1),title:'Mes siguiente'},'›'),
+      h('button',{class:'btn sm',onclick:()=>{ ui.month=+today().slice(5,7); ui.year=yearOf(today()); saveUi(); render(); }},'Hoy'),
+      h('span',{class:'spacer'}),h('button',{class:'btn sm',onclick:()=>{ sel={a:null,b:null}; render(); }},'Seleccionar rango'),h('button',{class:'btn pri sm',onclick:()=>editEntry(null,{start:`${Y}-${pad(m)}-01`})},'+ Permiso')),
+    two?h('div',{class:'months2'},monthCard(Y,m),monthCard(Y2,m2)):monthCard(Y,m),
+    h('div',{class:'card',style:'padding:10px;margin-top:12px'},legend()));
+}
+let rsT=null, wasTwo=twoMonths();
+window.addEventListener('resize',()=>{ clearTimeout(rsT); rsT=setTimeout(()=>{ const t=twoMonths(); if(t!==wasTwo){ wasTwo=t; if(ui.view==='month'&&!$('dlg').open) render(); } },200); });
 /* ---------- Ficha de día ---------- */
 function openDlg(...kids){ const d=$('dlg'); d.replaceChildren(h('div',{class:'dlg'},...kids)); if(!d.open) d.showModal(); }
 function closeDlg(){ const d=$('dlg'); if(d.open) d.close(); }
@@ -684,8 +744,8 @@ function editEntry(e,pre={}){
   const fCargo=h('select'), fStatus=h('select',null,Object.entries(STATUS).map(([k,l])=>h('option',{value:k},l))); fStatus.value=r.status;
   const fLabel=h('input',{type:'text',value:r.label||'',placeholder:'Formación, mudanza, matrimonio…'}), fNote=h('input',{type:'text',value:r.note||'',placeholder:'Playa, viaje…'});
   const lblWrap=h('label',{class:'f full'},'Tipo de permiso (texto)',fLabel), cargoWrap=h('label',{class:'f'},'Con cargo al año',fCargo);
-  const box=h('div',{class:'calcbox'}), err=h('div',{class:'err'});
-  let cargoTouched=!isNew;
+  const box=h('div',{class:'calcbox'}), err=h('div',{class:'err'}), issueBox=h('div');
+  let cargoTouched=!isNew, issues=[];
   function fillCargo(){
     const Y=yearOf(fStart.value||r.start); const opts=[Y]; if((fStart.value||'')<=deadline(Y-1)) opts.unshift(Y-1);
     const cur=+fCargo.value||r.cargo; fCargo.replaceChildren(...opts.map(y=>h('option',{value:y},y<Y?`${y} (año anterior)`:String(y))));
@@ -699,6 +759,8 @@ function editEntry(e,pre={}){
     fillCargo();
     // simular con este permiso
     const tmp=Object.assign({},r,{type:t,start:fStart.value,end:fEnd.value,status:fStatus.value,cargo:POOLS.includes(t)?+fCargo.value:null});
+    const probs=()=>{ const ys=new Set([tmp.cargo||yearOf(tmp.start),yearOf(tmp.start),yearOf(tmp.end)]); const out=[]; ys.forEach(y=>{ [...calcYear(y).W,...calcNatural(y).W].forEach(w=>{ if(w.lv!=='info') out.push(w.t.replace(/\d+/g,'#')+'|'+w.t); }); }); return out; };
+    const base=new Set(probs().map(x=>x.split('|')[0]));
     const bak=state.entries; state.entries=bak.filter(x=>x.id!==r.id).concat(tmp); dirty();
     const hd=habilesOf(tmp), lines=[h('div',null,h('b',null,pl(hd.length,'día hábil','días hábiles')),` · ${diff(tmp.start,tmp.end)+1} naturales`)];
     if(POOLS.includes(t)){ const c=calcYear(tmp.cargo); const T={vac:'vacaciones',adic:'adicionales',ap:'asuntos particulares'}[t];
@@ -709,8 +771,10 @@ function editEntry(e,pre={}){
     if(t==='enf'){ const nat=calcNatural(yearOf(tmp.start)); lines.push(h('div',null,`Enfermedad en ${yearOf(tmp.start)}: ${nat.enf} / 4 días.`)); nat.W.filter(w=>/Enfermedad|enfermedad/.test(w.t)).forEach(w=>lines.push(h('div',{style:'color:var(--bad)'},'⛔ '+w.t))); }
     const ov=hd.filter(d=>entriesOn(d).length>1); if(ov.length) lines.push(h('div',{style:'color:var(--bad)'},`⛔ Se solapa con otro permiso (${fmt(ov[0])}).`));
     const ttn=hd.filter(d=>{ const o=ix().ttOv.get(d); return o!==undefined?o:ttByRule(d); }).length; if(ttn) lines.push(h('div',{class:'muted'},`Incluye ${pl(ttn,'día de teletrabajo','días de teletrabajo')}.`));
+    issues=probs().filter(x=>!base.has(x.split('|')[0])).map(x=>x.split('|').slice(1).join('|'));
+    if(ov.length) issues.push(`Se solapa con otro permiso (${fmtY(ov[0])}).`);
     state.entries=bak; dirty();
-    box.replaceChildren(...lines);
+    box.replaceChildren(...lines); issueBox.replaceChildren();
   }
   fType.addEventListener('change',()=>{ cargoTouched=false; upd(); });
   fStart.addEventListener('change',()=>{ cargoTouched=false; if(fEnd.value<fStart.value) fEnd.value=fStart.value; upd(); });
@@ -718,16 +782,109 @@ function editEntry(e,pre={}){
   fCargo.addEventListener('change',()=>{ cargoTouched=true; upd(); });
   openDlg(h('h2',null,isNew?'Nuevo permiso':'Editar permiso'),
     h('div',{class:'fg'},h('label',{class:'f full'},'Tipo',fType),lblWrap,h('label',{class:'f'},'Desde',fStart),h('label',{class:'f'},'Hasta (incluido)',fEnd),cargoWrap,h('label',{class:'f'},'Estado',fStatus),h('label',{class:'f full'},'Nota',fNote)),
-    box,err,
+    box,err,issueBox,
     h('div',{class:'row'},h('button',{class:'btn pri',onclick:()=>{
       if(!isoDate(fStart.value)||!isoDate(fEnd.value)){ err.textContent='Fechas no válidas.'; return; }
       if(diff(fStart.value,fEnd.value)>366){ err.textContent='El permiso no puede durar más de un año.'; return; }
-      Object.assign(r,{type:fType.value,start:fStart.value,end:fEnd.value,status:fStatus.value,note:fNote.value.trim(),label:fType.value==='otro'?fLabel.value.trim():'',cargo:POOLS.includes(fType.value)?+fCargo.value:null});
-      upsert('entries',r); closeDlg(); render(); toast(isNew?'Permiso añadido':'Cambios guardados');
+      const doSave=then=>{ Object.assign(r,{type:fType.value,start:fStart.value,end:fEnd.value,status:fStatus.value,note:fNote.value.trim(),label:fType.value==='otro'?fLabel.value.trim():'',cargo:POOLS.includes(fType.value)?+fCargo.value:null});
+        upsert('entries',r); closeDlg(); render(); toast(isNew?'Permiso añadido':'Cambios guardados'); if(then) then(); };
+      if(!issues.length) return doSave();
+      const canOpt=POOLS.includes(fType.value)&&fStatus.value==='plan';
+      issueBox.replaceChildren(h('div',{class:'issues'},h('b',null,'⚠ Con este permiso dejas de cumplir las reglas:'),h('ul',{style:'margin:0;padding-left:18px'},issues.map(x=>h('li',null,x))),
+        h('div',{class:'row'},canOpt?h('button',{class:'btn pri sm',onclick:()=>doSave(()=>openOptimizer(+fCargo.value))},'Guardar y optimizar el plan'):null,
+          h('button',{class:'btn sm',onclick:()=>doSave()},'Guardar igualmente'),h('button',{class:'btn sm',onclick:()=>issueBox.replaceChildren()},'Seguir editando')),
+        canOpt?h('div',{class:'hint'},'«Optimizar» reparte tus días planificados entre vacaciones, asuntos particulares y adicionales para cumplir los límites, cambiando lo mínimo. No toca lo concedido ni lo solicitado.'):null));
+      issueBox.scrollIntoView({block:'nearest'});
     }},'Guardar'),
     !isNew?h('button',{class:'btn danger',onclick:()=>{ const old=clone(e); remove('entries',e.id); closeDlg(); render(); toast('Permiso borrado',{label:'Deshacer',fn:()=>{ upsert('entries',old); render(); }}); }},'Borrar'):null,
     h('span',{class:'spacer'}),h('button',{class:'btn',onclick:closeDlg},'Cancelar')));
   upd();
+}
+
+/* ---------- Optimizador del plan ---------- */
+function optimizePlan(Y){
+  const c=calcYear(Y), A=c.A.tot, used=p=>c.use[p].ok+c.use[p].sol;
+  const planE=ix().ents.filter(e=>POOLS.includes(e.type)&&e.cargo===Y&&e.status==='plan');
+  if(!planE.length) return {empty:true};
+  const firmVac=new Set(); ix().ents.filter(e=>e.type==='vac'&&e.cargo===Y&&e.status!=='plan').forEach(e=>habilesOf(e).forEach(d=>firmVac.add(d)));
+  const fc=classify(firmVac), chainOf=new Map(); fc.chains.forEach(ch=>ch.days.forEach(d=>chainOf.set(d,ch)));
+  const budV=A.vac-used('vac'), budA=A.ap-used('ap'), budD=A.adic-used('adic'), budS=5-fc.sueltos;
+  const orig=new Map(), dropped=new Set();
+  for(const e of planE) for(const d of habilesOf(e)){ if(entriesOn(d).some(x=>x.status!=='plan')){ dropped.add(d); continue; } if(!orig.has(d)) orig.set(d,{type:e.type,note:e.note||''}); }
+  const days=[...orig.keys()].sort(), runs=[];
+  for(const d of days){ const r=runs[runs.length-1]; if(r&&nextHabil(r.days[r.days.length-1])===d) r.days.push(d); else runs.push({days:[d]}); }
+  const sd=(ch)=>ch&&!ch.period?ch.n:0;
+  function options(run,ri){
+    const D=run.days, L=D.length, chP=chainOf.get(prevHabil(D[0])), chN=chainOf.get(nextHabil(D[L-1])), out=[];
+    const chgOf=segs=>segs.reduce((s,g)=>s+g.days.filter(d=>orig.get(d).type!==g.type).length,0);
+    // todo vacaciones
+    { const tot=L+(chP?chP.n:0)+(chN?chN.n:0); const ds=tot>=5?-(sd(chP)+sd(chN)):L; const segs=[{type:'vac',days:D}]; out.push({segs,ds,da:0,dd:0,dv:L,extra:0,chg:chgOf(segs)}); }
+    // mezclas: un bloque de vacaciones y otro de AP/adicionales
+    for(let q=1;q<=L;q++){
+      const v=L-q;
+      for(const first of (v?['vac','non']:['non'])){
+        const vacDays=first==='vac'?D.slice(0,v):D.slice(q), non=first==='vac'?D.slice(v):D.slice(0,q);
+        const chV=first==='vac'?chP:chN, chNon=first==='vac'?chN:chP;
+        if(v===0&&((chP&&chP.period)||(chN&&chN.period))) continue;
+        if(v>0&&chNon&&chNon.period) continue;
+        const vTot=v+(chV?chV.n:0); if(v>0&&vTot>=5) continue; // el AP quedaría pegado a un periodo
+        const ds=v>0?v:0;
+        for(let a=0;a<=q;a++){ const d=q-a; if(a>budA||d>budD) continue;
+          const segs=[]; if(first==='vac'&&v) segs.push({type:'vac',days:vacDays});
+          if(a) segs.push({type:'ap',days:non.slice(0,a)}); if(d) segs.push({type:'adic',days:non.slice(a)});
+          if(first==='non'&&v) segs.push({type:'vac',days:vacDays});
+          out.push({segs,ds,da:a,dd:d,dv:v,extra:0,chg:chgOf(segs)}); }
+      }
+    }
+    // alargar a un periodo de 5 días hábiles
+    if(L<5&&!chP&&!chN){
+      const free=d=>d&&!entriesOn(d).length&&!orig.has(d);
+      let a=D[0], b=D[L-1], n=L, ok=true;
+      while(n<5){ const nb=nextHabil(b); if(free(nb)&&!orig.has(nextHabil(nb))){ b=nb; n++; continue; } const pa=prevHabil(a); if(free(pa)&&!orig.has(prevHabil(pa))){ a=pa; n++; continue; } ok=false; break; }
+      if(ok){ const all=[]; for(let d=a;d<=b;d=add(d,1)) if(isHabil(d)) all.push(d); const segs=[{type:'vac',days:all}]; out.push({segs,ds:0,da:0,dd:0,dv:all.length,extra:all.length-L,chg:D.filter(d=>orig.get(d).type!=='vac').length}); }
+    }
+    return out;
+  }
+  const OP=runs.map(options), memo=new Map();
+  function go(k,s,a,d,v){
+    if(a>budA||d>budD||v>budV) return null;
+    if(k===runs.length) return s<=budS?{cost:0,extra:0,pick:[]}:null;
+    const key=k+'|'+s+'|'+a+'|'+d+'|'+v; if(memo.has(key)) return memo.get(key);
+    let best=null;
+    for(const o of OP[k]){ const r=go(k+1,s+o.ds,a+o.da,d+o.dd,v+o.dv); if(!r) continue;
+      const cost=r.cost+o.chg+o.extra*2, extra=r.extra+o.extra;
+      if(!best||cost<best.cost||(cost===best.cost&&extra<best.extra)) best={cost,extra,pick:[o,...r.pick]}; }
+    memo.set(key,best); return best;
+  }
+  const best=go(0,0,0,0,0);
+  const res={Y,planE,dropped:[...dropped],budV,budA,budD,budS,total:days.length};
+  if(!best){
+    const cap=Math.max(0,budV)+Math.max(0,budA)+Math.max(0,budD);
+    res.ok=false; res.msg=days.length>cap?`Has planificado ${days.length} días y solo te quedan ${cap} (${Math.max(0,budV)} de vacaciones, ${Math.max(0,budA)} de asuntos particulares${budD>0?', '+budD+' adicionales':''}). Quita ${days.length-cap} días planificados de ${Y}.`:'No hay forma de repartir los días cumpliendo el límite de 5 sueltos. Junta días hasta formar bloques de 5 días hábiles seguidos o quita alguno.';
+    return res;
+  }
+  res.ok=true; res.extra=best.extra; res.changes=best.pick.reduce((s,o)=>s+o.chg,0);
+  res.segs=best.pick.flatMap(o=>o.segs).filter(g=>g.days.length).map(g=>({type:g.type,start:g.days[0],end:g.days[g.days.length-1],n:g.days.length,note:(orig.get(g.days[0])||orig.get(g.days[g.days.length-1])||{note:''}).note}));
+  return res;
+}
+function openOptimizer(Y){
+  const r=optimizePlan(Y), c=calcYear(Y);
+  const firmW=[...c.W,...calcNatural(Y).W].filter(w=>w.lv!=='info');
+  const segItem=(type,start,end,n,ex)=>h('div',{class:'item',style:'cursor:default'},h('span',{class:'sw',style:`background:var(${TYPES[type].cv});width:12px;height:28px`}),h('div',{class:'t'},h('b',null,fmtRange(start,end)),h('span',{class:'small muted'},`${TYPES[type].short==='AP'?'Asuntos particulares':TYPES[type].name} · ${pl(n,'día','días')}${ex||''}`)));
+  if(r.empty){ openDlg(h('h2',null,`Optimizar plan ${Y}`),h('p',null,`No tienes días planificados con cargo a ${Y}. El optimizador solo reorganiza lo planificado; lo concedido y lo solicitado no se toca.`),firmW.length?alertsBox(firmW):null,h('div',{class:'row'},h('span',{class:'spacer'}),h('button',{class:'btn',onclick:closeDlg},'Cerrar'))); return; }
+  if(!r.ok){ openDlg(h('h2',null,`Optimizar plan ${Y}`),h('div',{class:'issues'},r.msg),h('div',{class:'row'},h('span',{class:'spacer'}),h('button',{class:'btn',onclick:closeDlg},'Cerrar'))); return; }
+  if(!r.changes&&!r.extra&&!r.dropped.length){ openDlg(h('h2',null,`Optimizar plan ${Y}`),h('div',{class:'alert info'},'✅ Tu plan ya cumple las reglas: no hace falta cambiar nada.'),firmW.length?h('div',null,h('p',{class:'small'},'Estos avisos vienen de permisos concedidos o solicitados, que el optimizador no toca:'),alertsBox(firmW)):null,h('div',{class:'row'},h('span',{class:'spacer'}),h('button',{class:'btn',onclick:closeDlg},'Cerrar'))); return; }
+  openDlg(h('h2',null,`Optimizar plan ${Y}`),
+    h('p',{class:'small',style:'margin:0'},`Propuesta que cumple las reglas cambiando lo mínimo: ${pl(r.changes,'día cambia','días cambian')} de tipo${r.extra?`, y ${pl(r.extra,'día se añade','días se añaden')} para completar un periodo de 5 días hábiles (sale más barato que pasarte de sueltos)`:''}${r.dropped.length?`; ${pl(r.dropped.length,'día planificado se quita','días planificados se quitan')} por coincidir con permisos ya pedidos`:''}.`),
+    h('div',{class:'chg'},
+      h('div',null,h('h3',{style:'margin:4px 0'},'Ahora'),h('div',{class:'list'},r.planE.map(e=>segItem(e.type,e.start,e.end,habilesOf(e).length)))),
+      h('div',null,h('h3',{style:'margin:4px 0'},'Propuesta'),h('div',{class:'list'},r.segs.map(g=>segItem(g.type,g.start,g.end,countHabiles(g.start,g.end)))))),
+    h('div',{class:'row'},h('button',{class:'btn pri',onclick:()=>{
+      const old=r.planE.map(clone), created=[];
+      r.planE.forEach(e=>remove('entries',e.id));
+      r.segs.forEach(g=>{ const id=uid(); created.push(id); upsert('entries',{id,type:g.type,start:g.start,end:g.end,status:'plan',cargo:Y,note:g.note||'',label:''}); });
+      closeDlg(); render(); toast('Plan optimizado',{label:'Deshacer',fn:()=>{ created.forEach(id=>remove('entries',id)); old.forEach(e=>upsert('entries',e)); render(); }});
+    }},'Aplicar propuesta'),h('span',{class:'spacer'}),h('button',{class:'btn',onclick:closeDlg},'Cancelar')));
 }
 
 /* ---------- Planificar ---------- */
@@ -876,6 +1033,7 @@ function vSettings(v){
       h('p',{class:'hint',style:'margin-top:0'},'Los días 24 y 31 de diciembre se tratan siempre como no laborables (oficinas cerradas). Vienen cargados los de Madrid capital de 2026 y 2027.'),
       fests.length?h('div',{class:'list'},fests.map(f=>h('div',{class:'item',style:'cursor:default'},h('span',{class:'sw',style:'background:var(--fest)'}),h('div',{class:'t'},h('b',null,fmtY(f.date)),h('span',{class:'small muted'},f.name+({nac:' · nacional',aut:' · autonómico',loc:' · local'}[f.type]||''))),h('button',{class:'btn sm danger',onclick:()=>{ remove('festivos',f.id); render(); }},'Quitar')))):h('div',{class:'empty'},`No hay festivos de ${Y}. Añádelos para que se calculen bien los días hábiles.`),
       h('div',{class:'row',style:'margin-top:8px'},h('div',{style:'flex:1;min-width:140px'},nfD),h('div',{style:'flex:2;min-width:160px'},nfN),h('button',{class:'btn sm',onclick:()=>{ if(!isoDate(nfD.value)) return toast('Elige la fecha'); upsert('festivos',{id:'f-'+nfD.value,date:nfD.value,name:nfN.value.trim()||'Festivo',type:'loc'}); render(); }},'+ Añadir')),
+      h('button',{class:'btn sm pri',style:'margin-top:8px;margin-right:6px',onclick:()=>importFestDlg(Y)},'Importar festivos…'),
       FEST_MADRID[Y]&&FEST_MADRID[Y].some(([md])=>!fests.some(f=>f.date===`${Y}-${md}`))?h('button',{class:'btn sm',style:'margin-top:8px',onclick:()=>{ festSeed(Y).forEach(f=>{ if(!live(state.festivos).some(x=>x.date===f.date)) upsert('festivos',Object.assign(f,{deleted:undefined})); }); render(); }},`Cargar festivos de Madrid capital ${Y}`):null),
     syncCard(),
     h('div',{class:'card'},h('h2',null,'Copia de seguridad'),h('div',{class:'row'},h('button',{class:'btn',onclick:exportJSON},'Descargar copia'),h('label',{class:'btn'},'Restaurar copia…',h('input',{type:'file',accept:'.json,application/json',hidden:true,onchange:importJSON})))),
@@ -891,6 +1049,76 @@ function importJSON(ev){
     COLS.forEach(c=>state[c].forEach(r=>{ if(!o[c].some(x=>x.id===r.id)) o[c].push({id:r.id,deleted:true,updatedAt:now}); }));
     state=o; save(); render(); toast('Copia restaurada');
   }).catch(()=>toast('⚠️ El archivo no es una copia válida'));
+}
+const MADRID_ICS={2024:'https://datos.madrid.es/dataset/300082-0-calendario_laboral/resource/300082-5-calendario_laboral-ics/download/300082-5-calendario_laboral-ics.ics',
+  2025:'https://datos.madrid.es/dataset/300082-0-calendario_laboral/resource/300082-0-calendario_laboral-ics/download/300082-0-calendario_laboral-ics.ics',
+  2026:'https://datos.madrid.es/dataset/300082-0-calendario_laboral/resource/300082-2-calendario_laboral-ics/download/300082-2-calendario_laboral-ics.ics',
+  2027:'https://datos.madrid.es/dataset/300082-0-calendario_laboral/resource/300082-6-calendario_laboral/download/300082-2-calendario_laboral-2027.ics'};
+const MADRID_CAT='https://datos.gob.es/catalogo/l01280796-calendario-laboral1';
+const MESN=Object.fromEntries(MES.map((m,i)=>[m,i+1])); MESN.setiembre=9;
+const typeFrom=s=>/nacional/i.test(s)?'nac':/auton|regional|comunidad/i.test(s)?'aut':/local/i.test(s)?'loc':'';
+function parseICS(t){
+  t=t.replace(/\r?\n[ \t]/g,''); const out=[];
+  for(const ev of t.split('BEGIN:VEVENT').slice(1)){
+    const m=ev.match(/DTSTART[^:\n]*:(\d{4})(\d{2})(\d{2})/); if(!m) continue;
+    const sm=ev.match(/SUMMARY[^:\n]*:(.*)/), desc=ev.match(/DESCRIPTION[^:\n]*:(.*)/);
+    const name=(sm?sm[1]:'Festivo').replace(/\\([,;\\])/g,'$1').replace(/\\n/gi,' ').trim();
+    out.push({date:`${m[1]}-${m[2]}-${m[3]}`,name,type:typeFrom(name+' '+(desc?desc[1]:''))});
+  }
+  return out;
+}
+function parseCSV(t){
+  const lines=t.replace(/^\ufeff/,'').split(/\r?\n/).filter(l=>l.trim());
+  const sep=(lines[0].match(/;/g)||[]).length>=(lines[0].match(/,/g)||[]).length?';':',';
+  const hasLab=/laborable/i.test(t), out=[];
+  for(const l of lines){
+    const cells=l.split(sep).map(x=>x.replace(/^"|"$/g,'').trim());
+    let date=null; for(const x of cells){ const m=x.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/); if(m){ date=`${m[3]}-${pad(m[2])}-${pad(m[1])}`; break; } const m2=x.match(/^(\d{4})-(\d{2})-(\d{2})$/); if(m2){ date=x; break; } }
+    if(!date||!isoDate(date)) continue;
+    if(hasLab&&!cells.some(x=>/^festivo$/i.test(x)||/festivo/i.test(x)&&!/domingo|laborable/i.test(x))) continue;
+    const rest=cells.filter(x=>x&&!/^\d/.test(x)&&!/^(lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)$/i.test(x)&&!/^(festivo|laborable|domingo festivo)$/i.test(x));
+    const tcell=rest.find(x=>typeFrom(x)&&x.length<40), name=rest.filter(x=>x!==tcell).pop()||'Festivo';
+    out.push({date,name,type:typeFrom(tcell||'')});
+  }
+  return out;
+}
+function parseText(t,Y){
+  const out=[], yrs=(t.match(/\b20\d\d\b/g)||[]); const cnt={}; yrs.forEach(y=>cnt[y]=(cnt[y]||0)+1);
+  const defY=+(Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0]||[Y])[0];
+  for(const line of t.split(/\r?\n/)){
+    const re=/(\d{1,2})\s+de\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+de\s+(\d{4}))?|(\d{1,2})\/(\d{1,2})\/(\d{4})/gi;
+    let m; const found=[];
+    while((m=re.exec(line))){ const date=m[1]?`${m[3]||defY}-${pad(MESN[m[2].toLowerCase()])}-${pad(m[1])}`:`${m[6]}-${pad(m[5])}-${pad(m[4])}`; if(isoDate(date)) found.push({date,end:re.lastIndex,start:m.index}); }
+    found.forEach((f,i)=>{ let name=line.slice(f.end,found[i+1]?found[i+1].start:undefined).replace(/^\s*\(\s*(lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)\s*\)/i,'').replace(/^[\s,.:;–—-]+/,'').replace(/[.;,]\s*$/,'').trim();
+      if(!name) name=line.slice(0,f.start).replace(/[\s,.:;–—-]+$/,'').trim();
+      out.push({date:f.date,name:(name||'Festivo').slice(0,70),type:typeFrom(line)}); });
+  }
+  return out;
+}
+function importFestDlg(Y){
+  const ta=h('textarea',{rows:5,placeholder:'Pega aquí el texto del BOE, del BOCM o de cualquier web con la lista de festivos…'});
+  const file=h('input',{type:'file',accept:'.ics,.csv,.txt,text/calendar,text/csv,text/plain'});
+  const out=h('div',{class:'fimp'}); let list=[];
+  function show(items,src){
+    const seen=new Set(); list=items.filter(x=>isoDate(x.date)&&!seen.has(x.date)&&seen.add(x.date)).sort((a,b)=>a.date<b.date?-1:1);
+    if(!list.length){ out.replaceChildren(h('div',{class:'err'},'No he encontrado fechas de festivos en '+src+'.')); return; }
+    const have=new Set(live(state.festivos).map(f=>f.date));
+    const chks=list.map(x=>{ const c=h('input',{type:'checkbox',checked:!have.has(x.date)&&!isWE(x.date)}); x.c=c; return h('label',{class:'chk'},c,h('b',{style:'min-width:118px'},fmtY(x.date)),h('span',{style:'flex:1'},x.name),have.has(x.date)?h('span',{class:'badge'},'ya está'):isWE(x.date)?h('span',{class:'badge'},'fin de semana'):null); });
+    out.replaceChildren(h('p',{class:'small',style:'margin:6px 0'},`${pl(list.length,'fecha encontrada','fechas encontradas')} en ${src}. Marca las que quieras añadir:`),...chks,
+      h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'btn pri',onclick:()=>{ let n=0; list.filter(x=>x.c.checked).forEach(x=>{ upsert('festivos',{id:'f-'+x.date,date:x.date,name:x.name,type:x.type||(nationalFixed(yearOf(x.date)).includes(x.date)?'nac':'')}); n++; }); closeDlg(); render(); toast(`${pl(n,'festivo añadido','festivos añadidos')}`); }},'Añadir los marcados')));
+  }
+  file.onchange=async()=>{ const f=file.files[0]; if(!f) return; const t=await f.text(); if(/BEGIN:VCALENDAR/.test(t)) show(parseICS(t),'el calendario .ics'); else if(/\.csv$/i.test(f.name)||/;.*;/.test(t.split('\n')[0]||'')) show(parseCSV(t),'el CSV'); else show(parseText(t,Y),'el archivo'); };
+  let tt=null; ta.oninput=()=>{ clearTimeout(tt); tt=setTimeout(()=>{ if(ta.value.trim()) show(/BEGIN:VCALENDAR/.test(ta.value)?parseICS(ta.value):parseText(ta.value,Y),'el texto'); else out.replaceChildren(); },300); };
+  const url=MADRID_ICS[Y];
+  const tryFetch=async()=>{ try{ const r=await fetch(url,{cache:'no-store'}); if(!r.ok) throw 0; show(parseICS(await r.text()),`el calendario del Ayuntamiento (${Y})`); }
+    catch(e){ out.replaceChildren(h('div',{class:'alert warn'},'El navegador no deja leer la web del Ayuntamiento directamente. Pulsa «Descargar el .ics», guárdalo y elígelo en «Abrir archivo».')); } };
+  openDlg(h('h2',null,`Importar festivos ${Y}`),
+    h('div',{class:'calcbox small'},h('b',null,'Madrid capital (recomendado): '),'el Ayuntamiento publica cada año en datos abiertos un calendario .ics con los 14 festivos (nacionales, autonómicos y locales).',
+      h('div',{class:'row',style:'margin-top:8px'},url?h('button',{class:'btn sm pri',onclick:tryFetch},`Traer ${Y} del Ayuntamiento`):null,url?h('a',{class:'btn sm',href:url,target:'_blank',rel:'noopener'},'Descargar el .ics'):null,h('a',{class:'btn sm',href:MADRID_CAT,target:'_blank',rel:'noopener'},'Ver todos los años'))),
+    h('label',{class:'f'},'Abrir archivo (.ics del Ayuntamiento, .csv de datos abiertos o texto)',file),
+    h('label',{class:'f'},'O pega el texto (BOE, BOCM, web…)',ta),
+    out,
+    h('div',{class:'row'},h('span',{class:'spacer'}),h('button',{class:'btn',onclick:closeDlg},'Cerrar')));
 }
 function normCard(){
   return h('div',{class:'card'},h('details',{class:'norm'},h('summary',null,'Normativa que aplica la app'),
