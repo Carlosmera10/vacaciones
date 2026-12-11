@@ -198,7 +198,7 @@ details.norm li{margin:3px 0}
 .pill.good{border-color:color-mix(in srgb,var(--ok) 50%,transparent);color:var(--ok)}
 .pill.warn{border-color:color-mix(in srgb,var(--warn) 50%,transparent);color:var(--warn)}
 .pill button{border:0;background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:3px 10px;font-weight:700;cursor:pointer;font-size:12.5px}
-@media(max-width:600px){.saldo{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}.sal{padding:7px 8px;border-top-width:4px}.sal-n{font-size:27px}.sal-n small{display:block;margin:0;font-size:10.5px}.sal-l{font-size:10px;letter-spacing:0}.sal-s{font-size:10.5px}.salx{gap:4px}.pill{font-size:11.5px;padding:3px 8px}}
+@media(max-width:600px){.saldo{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-bottom:8px}.sal{padding:7px 8px;border-top-width:4px}.sal-n{font-size:27px}.sal-n small{display:block;margin:0;font-size:10.5px}.sal-l{font-size:10px;letter-spacing:0}.sal-s{font-size:10.5px}.salx{gap:4px}.pill{font-size:11.5px;padding:3px 8px}}
 .months2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .months2 .cell{min-height:86px}
 .mtitle{text-align:center;font-weight:800;font-size:16px;text-transform:capitalize;margin:0 0 6px}
@@ -582,7 +582,6 @@ function saldoStrip(Y,opts={}){
     pools.push(h('div',{class:'sal'+(fpv<0?' over':''),style:'--c:var(--vacprev)'},h('div',{class:'sal-l'},`Del año ${Y-1}`),h('div',{class:'sal-n'},String(fpv),h('small',null,'disponibles')),
       h('div',{class:'sal-s'},POOLS.filter(p=>cp.freePlan[p]).map(p=>`${cp.freePlan[p]} ${({vac:'vac.',adic:'adic.',ap:'AP'})[p]}`).join(' · '),h('div',null,'Hasta el ',h('b',null,fmtN(cp.dl))))));
   }
-  pools.push(h('div',{class:'sal'+(nat.enf>4?' over':''),style:'--c:var(--enf)'},h('div',{class:'sal-l'},`Enfermedad ${Y}`),h('div',{class:'sal-n'},String(Math.max(0,4-nat.enf)),h('small',null,'de 4 libres')),h('div',{class:'sal-s'},nat.enf?`Usados ${nat.enf}`:'Sin usar',' · máx. 3 seguidos')));
   // estado del plan
   const W=[...c.W,...nat.W].filter(w=>w.lv!=='info');
   const nPlan=c.use.vac.plan+c.use.ap.plan+c.use.adic.plan;
