@@ -306,6 +306,9 @@ def browser_checks():
         check(p5.evaluate("({}).polluted === undefined && !('polluted' in state.settings)"), "la copia no puede contaminar objetos (__proto__)")
         check(p5.evaluate("!live(state.entries).some(e=>e.id.includes('<')) && live(state.entries).every(e=>e.type in TYPES)"), "se descartan identificadores y tipos inválidos")
         check(p5.evaluate("state.settings.antig === ''"), "se descartan ajustes con valores no válidos")
+        p5.evaluate("""localStorage.setItem('vacaciones_v1_ui', '{"__proto__":{"polluted":1},"view":"<img src=x onerror=window.__pwned=10>","year":"2027<svg>","month":99,"theme":"x"}')""")
+        p5.reload(); p5.wait_for_selector("#tabs button")
+        check(p5.evaluate("window.__pwned === undefined && ({}).polluted === undefined && ui.view==='home' && ui.month>=1 && ui.month<=12 && Number.isInteger(ui.year)"), "las preferencias de pantalla manipuladas se descartan")
         p5.evaluate("closeDlg()")
 
         print("\n[7] Exportaciones (CSV para Excel e ICS)")

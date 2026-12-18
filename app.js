@@ -111,8 +111,14 @@ function normalize(o){
 }
 let state; try{ state=normalize(JSON.parse(localStorage.getItem(KEY))); }catch(e){ state=null; }
 const firstRun=!state; if(!state) state=seedState();
-let ui; try{ ui=JSON.parse(localStorage.getItem(UIKEY))||{}; }catch(e){ ui={}; }
-ui=Object.assign({view:'home',year:yearOf(today()),month:+today().slice(5,7),theme:'auto',useTT:true},ui);
+/* Preferencias de pantalla: también se validan campo a campo */
+let ui; try{ ui=JSON.parse(localStorage.getItem(UIKEY)); }catch(e){ ui=null; }
+ui=(u=>{ u=u&&typeof u==='object'&&!Array.isArray(u)?u:{}; return {
+  view:['home','year','month','plan','list','settings'].includes(u.view)?u.view:'home',
+  year:intIn(u.year,1990,2200)??yearOf(today()), month:intIn(u.month,1,12)??+today().slice(5,7),
+  theme:['auto','light','dark'].includes(u.theme)?u.theme:'auto', useTT:u.useTT!==false,
+  simFrom:isoOr(u.simFrom,undefined), simTo:isoOr(u.simTo,undefined),
+  fType:u.fType==='all'||Object.prototype.hasOwnProperty.call(TYPES,u.fType)?u.fType:'all' }; })(ui);
 function saveUi(){ try{ localStorage.setItem(UIKEY,JSON.stringify(ui)); }catch(e){} }
 function save(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){ toast('⚠️ No se ha podido guardar en este dispositivo'); } dirty(); scheduleSync(); }
 const live=a=>a.filter(r=>!r.deleted);
