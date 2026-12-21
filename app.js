@@ -536,7 +536,9 @@ function monthCard(Y,m,big){
     if(sel&&sel.a&&((sel.b&&d>=sel.a&&d<=sel.b)||d===sel.a)) cls.push('sel');
     g.append(h('div',{class:cls.join(' '),onclick:()=>dayClick(d)},h('span',{class:'n'},String(+d.slice(8))),
       f&&!out?h('span',{class:'fl'},f.name):null,
-      ...(out?[]:es.map(e=>h('span',{class:'lab'+(e.status==='plan'?' plan':''),style:`background:${colorOf(e)}`,title:labelOf(e)+' · '+STATUS[e.status]},shortOf(e)+(e.status==='sol'?' ⏳':e.status==='plan'?' ✎':'')))),
+      // Solo los días hábiles gastan: en festivos y fines de semana dentro de un permiso se ve una raya fina, sin etiqueta
+      ...(out?[]:es.map(e=>isHabil(d)?h('span',{class:'lab'+(e.status==='plan'?' plan':''),style:`background:${colorOf(e)}`,title:labelOf(e)+' · '+STATUS[e.status]},shortOf(e)+(e.status==='sol'?' ⏳':e.status==='plan'?' ✎':''))
+        :h('span',{class:'lab cont',style:`background:${colorOf(e)}`,title:`${labelOf(e)} · no gasta día (${isWE(d)?'fin de semana':'festivo'})`}))),
       tt&&!out?h('span',{class:'ttl',title:'Teletrabajo'},'⌂ TT'):null));
   }
   return h('div',{class:'card',style:'padding:10px'},h('div',{class:'mtitle'},`${MES[m-1]} ${Y}`),g,

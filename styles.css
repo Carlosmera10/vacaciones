@@ -127,6 +127,7 @@ table.t th{color:var(--muted);font-size:12px;font-weight:700}
 .cell.out{opacity:.35}
 .cell .lab{font-size:11px;line-height:1.2;border-radius:5px;padding:1px 4px;font-weight:700;color:#10202f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 [data-theme=dark] .cell .lab{color:#fff}
+.cell .lab.cont{height:4px;padding:0;opacity:.45;border:0!important;background-image:none!important;margin-top:2px}
 .cell .lab.plan{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.55) 0 3px,transparent 3px 7px)!important;border:1px dashed rgba(0,0,0,.35)}
 .cell .fl{font-size:10.5px;color:var(--fest);font-weight:700;line-height:1.15}
 .cell .ttl{font-size:10.5px;color:var(--tt);font-weight:700}

@@ -320,6 +320,11 @@ def browser_checks():
         page.click("#dlg >> text=Añadir al calendario como planificado"); page.wait_for_timeout(200)
         check(page.evaluate("live(state.entries).filter(e=>e.status==='plan').length>0"), "«Planificar periodo» añade días planificados")
         check(page.evaluate("calcYear(2027).clsAll.sueltos<=5"), "el plan respeta el máximo de 5 días sueltos")
+        page.evaluate("upsert('entries',{id:'fest16',type:'vac',start:'2027-08-12',end:'2027-08-18',status:'plan',cargo:2027,note:'',label:''}); ui.year=2027; ui.month=8; saveUi(); go('month')")
+        lab16 = page.evaluate("(()=>{ const cell=[...document.querySelectorAll('.cell:not(.out)')].find(c=>c.querySelector('.n').textContent==='16'); return [...cell.querySelectorAll('.lab')].map(l=>l.className+'|'+l.textContent); })()")
+        check(page.evaluate("habilesOf(live(state.entries).find(e=>e.id==='fest16')).length")==4 and all('cont' in x and x.endswith('|') for x in lab16),
+              f"un festivo dentro de unas vacaciones no gasta día ni se pinta como día de vacaciones {lab16}")
+        page.evaluate("remove('entries','fest16')")
         page.evaluate("dayClick && (startSel(), dayClick('2027-08-02'), dayClick('2027-08-29'))"); page.wait_for_selector("#dlg >> text=Añadir al calendario como planificado")
         page.click("#dlg >> text=Añadir al calendario como planificado"); page.wait_for_timeout(200)
         page.evaluate("openOptimizer(2027)"); page.wait_for_selector("#dlg >> text=Revisar el plan de 2027")
