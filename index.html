@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Seguridad: solo se ejecuta el código propio (app.js, theme.js) y solo se conecta a GitHub (sincronización)
      y, si lo pides, a datos.madrid.es (festivos). Ver README → Seguridad. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://api.github.com https://gist.githubusercontent.com https://datos.madrid.es; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-viVlcnoXN11nVJM/RaE1vS0vi3e0FnehHdycWesxKBY=' 'sha256-/dxZ8J7HERvtqbBc58JTb8eYdLJ2zGph/wGOzK2NlBA='; style-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://api.github.com https://gist.githubusercontent.com https://datos.madrid.es; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f4f6f8">
@@ -13,8 +13,8 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Vacaciones</title>
-<script src="theme.js"></script>
-<link rel="stylesheet" href="styles.css">
+<script src="theme.js" integrity="sha256-viVlcnoXN11nVJM/RaE1vS0vi3e0FnehHdycWesxKBY="></script>
+<link rel="stylesheet" href="styles.css" integrity="sha256-3V7ZEKQmkdX/tHNDFdplw8jpwCbZUfhwKHlk+LOxVEc=">
 </head>
 <body>
 <div class="app">
@@ -27,6 +27,6 @@
   <main id="view"></main>
 </div>
 <dialog id="dlg"></dialog>
-<script src="app.js"></script>
+<script src="app.js" integrity="sha256-/dxZ8J7HERvtqbBc58JTb8eYdLJ2zGph/wGOzK2NlBA="></script>
 </body>
 </html>

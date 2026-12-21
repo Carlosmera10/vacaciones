@@ -68,7 +68,7 @@ const festSeed=Y=>FEST_MADRID[Y].map(([md,name,t])=>({id:`f-${Y}-${md}`,date:`${
 function seedState(){
   const E=(id,type,start,end,cargo,note)=>({id,type,start,end,cargo,status:'ok',note:note||'',label:'',updatedAt:SEED_TS});
   return {
-    settings:{antig:'',adicMode:'vac',plazo:'ene',updatedAt:SEED_TS},
+    settings:{antig:'',adicMode:'vac',plazos:{vac:'finfeb',ap:'finfeb',adic:'01-31'},updatedAt:SEED_TS},
     yearCfg:[{id:'y2026',year:2026,vac:23,adic:0,ap:7,updatedAt:SEED_TS}],
     entries:[
       E('s26-1','ap','2026-01-02','2026-01-02',2026),
@@ -83,6 +83,7 @@ function seedState(){
   };
 }
 const COLS=['yearCfg','entries','festivos','ttRules','ttOv'];
+const PLZ_RE=/^(finfeb|(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01]))$/, PLZ_DEF={vac:'finfeb',ap:'finfeb',adic:'01-31'};
 /* Seguridad: todo lo que entra (localStorage, copias importadas, datos sincronizados) se reconstruye
    campo a campo con tipos y longitudes conocidos; lo demás se descarta. */
 const str=(v,max)=>typeof v==='string'?v.slice(0,max):'';
@@ -105,7 +106,8 @@ function cleanRec(c,r){
 function normalize(o){
   if(!o||typeof o!=='object'||Array.isArray(o)) return null;
   const s=o.settings&&typeof o.settings==='object'?o.settings:{};
-  const st={settings:{antig:isoOr(s.antig,''),adicMode:s.adicMode==='sep'?'sep':'vac',plazo:s.plazo==='feb'?'feb':'ene',autoFest:s.autoFest!==false,updatedAt:tsOk(s.updatedAt)}};
+  const pz=s.plazos&&typeof s.plazos==='object'?s.plazos:{};
+  const st={settings:{antig:isoOr(s.antig,''),adicMode:s.adicMode==='sep'?'sep':'vac',plazos:Object.fromEntries(POOLS.map(p=>[p,PLZ_RE.test(pz[p])?pz[p]:PLZ_DEF[p]])),autoFest:s.autoFest!==false,updatedAt:tsOk(s.updatedAt)}};
   for(const c of COLS){ const seen=new Set(); st[c]=(Array.isArray(o[c])?o[c]:[]).slice(0,20000).map(r=>cleanRec(c,r)).filter(r=>r&&!seen.has(r.id)&&seen.add(r.id)); }
   return st;
 }
@@ -155,7 +157,10 @@ const offOffice=d=>!isHabil(d)||entriesOn(d).length>0||isTT(d);
 function yearsDone(from,to){ let y=yearOf(to)-yearOf(from); if(to.slice(5)<from.slice(5)) y--; return y; }
 const addYears=(s,n)=>`${yearOf(s)+n}${s.slice(4)}`;
 function nationalFixed(Y){ return ['01-01','05-01','08-15','10-12','11-01','12-06','12-08','12-25'].map(md=>`${Y}-${md}`).concat(add(easter(Y),-2)).sort(); }
-function deadline(Y){ return state.settings.plazo==='feb'?`${Y+1}-02-${pad(lastDay(Y+1,2))}`:`${Y+1}-01-31`; }
+/* Plazo para disfrutar los días de un año en el año siguiente, por tipo: 'finfeb' (último día de febrero) o 'MM-DD' */
+function plazoMd(type){ const p=(state.settings.plazos||{})[type]; return PLZ_RE.test(p)?p:(PLZ_DEF[type]||'01-31'); }
+function deadline(Y,type='vac'){ const y=Y+1, md=plazoMd(type); if(md==='finfeb') return `${y}-02-${pad(lastDay(y,2))}`; const m=+md.slice(0,2), d=Math.min(+md.slice(3),lastDay(y,m)); return `${y}-${pad(m)}-${pad(d)}`; }
+const lastDeadline=Y=>POOLS.map(p=>deadline(Y,p)).sort().pop();
 function yearCfg(Y){ return live(state.yearCfg).find(c=>c.year===Y)||null; }
 function allowance(Y){
   const s=state.settings, yc=yearCfg(Y)||{};
@@ -183,7 +188,7 @@ function classify(set){
 }
 function calcYear(Y){
   if(CALC.has('y'+Y)) return CALC.get('y'+Y);
-  const A=allowance(Y), dl=deadline(Y), use={}, W=[];
+  const A=allowance(Y), dl=deadline(Y,'vac'), dls=Object.fromEntries(POOLS.map(p=>[p,deadline(Y,p)])), use={}, W=[];
   POOLS.forEach(p=>use[p]={ok:0,sol:0,plan:0});
   const vacAll=new Set(), vacFirm=new Set(), apDays=[];
   for(const e of ix().ents){
@@ -191,7 +196,7 @@ function calcYear(Y){
     const hd=habilesOf(e); use[e.type][e.status]+=hd.length;
     if(e.type==='vac') hd.forEach(d=>{ vacAll.add(d); if(e.status!=='plan') vacFirm.add(d); });
     if(e.type==='ap') hd.forEach(d=>apDays.push({d,e}));
-    if(e.end>dl) W.push({lv:'error',id:e.id,t:`${labelOf(e)} (${fmtRange(e.start,e.end)}): con cargo a ${Y} hay que disfrutarlas como tarde el ${fmtN(dl)}.`});
+    if(e.end>dls[e.type]) W.push({lv:'error',id:e.id,t:`${labelOf(e)} (${fmtRange(e.start,e.end)}): con cargo a ${Y} hay que disfrutarlos como tarde el ${fmtN(dls[e.type])}.`});
     if(e.start<`${Y}-01-01`) W.push({lv:'error',id:e.id,t:`${labelOf(e)} (${fmtRange(e.start,e.end)}) empieza antes del año ${Y} al que se carga.`});
     if(e.type==='adic'&&A.adicFrom&&e.start<A.adicFrom) W.push({lv:'warn',id:e.id,t:`Los días adicionales por antigüedad de ${Y} se pueden disfrutar desde el ${fmtN(A.adicFrom)}.`});
   }
@@ -213,7 +218,7 @@ function calcYear(Y){
   // Verano
   let summer=0; vacAll.forEach(d=>{ if(d>=`${Y}-06-16`&&d<=`${Y}-09-15`) summer++; });
   const halfNeed=Math.ceil(A.tot.vac/2);
-  const r={Y,A,dl,use,free,freePlan,clsAll,clsFirm,summer,halfNeed,W};
+  const r={Y,A,dl,dls,use,free,freePlan,clsAll,clsFirm,summer,halfNeed,W};
   CALC.set('y'+Y,r); return r;
 }
 /* Año natural: enfermedad, solapes */
@@ -235,7 +240,7 @@ function calcNatural(Y){
 function cargoDefault(type,start){
   const Y=yearOf(start);
   if(!POOLS.includes(type)) return Y;
-  if(start<=deadline(Y-1)){ const c=calcYear(Y-1); if(c.freePlan[type]>0) return Y-1; }
+  if(start<=deadline(Y-1,type)){ const c=calcYear(Y-1); if(c.freePlan[type]>0) return Y-1; }
   return Y;
 }
 
@@ -271,9 +276,15 @@ function bridges(Y,useTT){
   return merged;
 }
 function simulate(from,to,Y){
+  const need=[]; for(let d=from;d<=to;d=add(d,1)) if(isHabil(d)&&!entriesOn(d).length&&!isTT(d)) need.push(d);
+  const ttDays=[]; for(let d=from;d<=to;d=add(d,1)) if(isTT(d)&&!entriesOn(d).length) ttDays.push(d);
+  return Object.assign(coverDays(need,Y),{from,to,ttDays,totalDays:diff(from,to)+1});
+}
+/* Dados los días de oficina que hay que librar, elige qué pedir (periodos, sueltos, asuntos particulares,
+   adicionales) para gastar el mínimo de días cumpliendo: sueltos ≤ 5, periodos ≥ 5 hábiles, saldos. */
+function coverDays(need,Y){
   const c=calcYear(Y);
   const budS=Math.max(0,5-c.clsAll.sueltos), budV=Math.max(0,c.freePlan.vac), budA=Math.max(0,c.freePlan.ap)+Math.max(0,c.freePlan.adic);
-  const need=[]; for(let d=from;d<=to;d=add(d,1)) if(isHabil(d)&&!entriesOn(d).length&&!isTT(d)) need.push(d);
   const runs=[];
   for(const d of need){ const r=runs[runs.length-1]; if(r&&nextHabil(r.end)===d){ r.end=d; r.days.push(d); } else runs.push({start:d,end:d,days:[d]}); }
   runs.forEach(r=>{ r.len=r.days.length; const p=prevHabil(r.start), n=nextHabil(r.end); r.adjVac=[p,n].some(x=>x&&entriesOn(x).some(e=>e.type==='vac')); });
@@ -288,7 +299,7 @@ function simulate(from,to,Y){
     }
     return hc>=5?{start:a,end:b,cost:hc}:null;
   }
-  const P=[]; for(let i=0;i<n;i++){ P[i]=[]; for(let k=i;k<n&&k<i+12;k++) P[i][k]=period(i,k); }
+  const P=[]; for(let i=0;i<n;i++){ P[i]=[]; for(let k=i;k<n&&k<i+12;k++){ if(k>i&&diff(runs[i].start,runs[k].end)>70) break; P[i][k]=period(i,k); } }
   function solve(budS,budA,preferAP){
     const memo=new Map();
     const better=(x,y)=>{ if(!y) return true; if(x.cost!==y.cost) return x.cost<y.cost; if(x.ap!==y.ap) return preferAP?x.ap>y.ap:x.ap<y.ap; return x.per<y.per; };
@@ -317,9 +328,8 @@ function simulate(from,to,Y){
   }
   const vacUsed=sol?sol.cost-sol.ap:0, apUsed=sol?sol.ap:0;
   const allIn=n?Math.max(5,countHabiles(runs[0].start,runs[n-1].end)):0;
-  const ttDays=[]; for(let d=from;d<=to;d=add(d,1)) if(isTT(d)&&!entriesOn(d).length) ttDays.push(d);
-  return {Y,from,to,need,runs,blocks,cost:sol?sol.cost:0,vacUsed,apUsed,sueltosUsed:blocks.filter(b=>b.kind==='suelto').reduce((s,b)=>s+b.days,0),
-    feasible:constrained&&vacUsed<=budV,budS,budV,budA,allIn,ttDays,totalDays:diff(from,to)+1};
+  return {Y,need,runs,blocks,cost:sol?sol.cost:0,vacUsed,apUsed,sueltosUsed:blocks.filter(b=>b.kind==='suelto').reduce((s,b)=>s+b.days,0),
+    feasible:constrained&&vacUsed<=budV,budS,budV,budA,allIn};
 }
 
 /* ================= Interfaz ================= */
@@ -382,30 +392,30 @@ function saldoStrip(Y,opts={}){
   const pools=[card('vac',`Vacaciones ${Y}`),card('ap',`Asuntos part. ${Y}`)];
   if(c.A.tot.adic>0||c.use.adic.ok+c.use.adic.sol+c.use.adic.plan>0) pools.push(card('adic',`Adicionales ${Y}`));
   // año anterior todavía en plazo
-  const cp=calcYear(Y-1), prevOpen=t<=cp.dl&&t>=`${Y}-01-01`;
+  const cp=calcYear(Y-1), prevOpen=t<=lastDeadline(Y-1)&&t>=`${Y}-01-01`;
   if(prevOpen&&POOLS.some(p=>cp.freePlan[p]!==0)){
     const fpv=POOLS.reduce((s,p)=>s+cp.freePlan[p],0);
     pools.push(h('div',{class:'sal'+(fpv<0?' over':''),style:'--c:var(--vacprev)'},h('div',{class:'sal-l'},`Del año ${Y-1}`),h('div',{class:'sal-n'},String(fpv),h('small',null,'disponibles')),
-      h('div',{class:'sal-s'},POOLS.filter(p=>cp.freePlan[p]).map(p=>`${cp.freePlan[p]} ${({vac:'vac.',adic:'adic.',ap:'AP'})[p]}`).join(' · '),h('div',null,'Hasta el ',h('b',null,fmtN(cp.dl))))));
+      h('div',{class:'sal-s'},POOLS.filter(p=>cp.freePlan[p]).map(p=>`${cp.freePlan[p]} ${({vac:'vac.',adic:'adic.',ap:'AP'})[p]} hasta ${fmtN(cp.dls[p]).slice(0,5)}`).join(' · '))));
   }
   // estado del plan
   const W=[...c.W,...nat.W].filter(w=>w.lv!=='info');
   const nPlan=c.use.vac.plan+c.use.ap.plan+c.use.adic.plan;
   const pills=[h('span',{class:'pill'+(c.clsAll.sueltos>5?' bad':'')},`Días sueltos ${c.clsAll.sueltos} / 5`),
     h('span',{class:'pill'+(c.summer>=c.halfNeed?' good':'')},`Verano ${c.summer} / mín. ${c.halfNeed}`),
-    h('span',{class:'pill'},`Plazo ${fmtN(c.dl)}`)];
-  if(W.length) pills.unshift(h('span',{class:'pill bad'},`⚠ ${pl(W.length,'problema','problemas')}`,nPlan?h('button',{onclick:()=>openOptimizer(Y)},'Optimizar'):h('button',{onclick:()=>go('home')},'Ver')));
-  else if(nPlan) pills.unshift(h('span',{class:'pill good'},'✓ El plan cumple las reglas'));
+    h('span',{class:'pill',title:`Plazo en ${Y+1}: vacaciones ${fmtN(c.dls.vac)}, asuntos particulares ${fmtN(c.dls.ap)}, adicionales ${fmtN(c.dls.adic)}`},`Plazo ${fmtN(c.dls.vac).slice(0,5)}${c.dls.ap!==c.dls.vac?' / AP '+fmtN(c.dls.ap).slice(0,5):''}`)];
+  if(W.length) pills.unshift(h('span',{class:'pill bad'},`⚠ ${pl(W.length,'problema','problemas')}`,nPlan?h('button',{onclick:()=>openOptimizer(Y)},'Revisar plan'):h('button',{onclick:()=>go('home')},'Ver')));
+  else if(nPlan) pills.unshift(h('span',{class:'pill good'},'✓ El plan cumple las reglas',h('button',{onclick:()=>openOptimizer(Y)},'Revisar y optimizar')));
   return h('div',null,h('div',{class:'saldo'},pools),h('div',{class:'salx'},pills));
 }
 function vHome(v){
   const Y=ui.year, c=calcYear(Y), nat=calcNatural(Y), t=today();
   const W=[...c.W,...nat.W];
   // Año anterior en plazo
-  const cp=calcYear(Y-1), prevOpen=t<=cp.dl&&t>=`${Y}-01-01`;
+  const cp=calcYear(Y-1), prevOpen=t<=lastDeadline(Y-1)&&t>=`${Y}-01-01`;
   if(false&&prevOpen){ const left=POOLS.reduce((s,p)=>s+Math.max(0,cp.freePlan[p]),0); if(left>0) W.unshift({lv:'warn',t:`De ${Y-1} te quedan ${left} días sin planificar (${['vac','adic','ap'].filter(p=>cp.freePlan[p]>0).map(p=>cp.freePlan[p]+' '+({vac:'vac.',adic:'adic.',ap:'AP'})[p]).join(', ')}). Plazo: ${fmtN(cp.dl)}.`}); }
   const leftY=POOLS.reduce((s,p)=>s+Math.max(0,c.freePlan[p]),0);
-  if(leftY>0&&t>`${Y}-09-30`&&t<=c.dl) W.push({lv:'info',t:`Te quedan ${leftY} días de ${Y} sin planificar. Último día para disfrutarlos: ${fmtN(c.dl)} (${diff(t,c.dl)} días).`});
+  if(leftY>0&&t>`${Y}-09-30`&&t<=lastDeadline(Y)) W.push({lv:'info',t:`Te quedan ${leftY} días de ${Y} sin planificar. Plazo: vacaciones hasta el ${fmtN(c.dls.vac)}, asuntos particulares hasta el ${fmtN(c.dls.ap)}.`});
   if(c.summer<c.halfNeed&&Y>=yearOf(t)) W.push({lv:'info',t:`Al menos la mitad de las vacaciones (${c.halfNeed} días) deben ir entre el 16 de junio y el 15 de septiembre, salvo que tu calendario laboral diga otra cosa. Llevas ${c.summer}.`});
   v.append(h('div',{class:'grid'},
     h('div',{class:'card'},
@@ -576,7 +586,7 @@ function editEntry(e,pre={}){
   const box=h('div',{class:'calcbox'}), err=h('div',{class:'err'}), issueBox=h('div');
   let cargoTouched=!isNew, issues=[];
   function fillCargo(){
-    const Y=yearOf(fStart.value||r.start); const opts=[Y]; if((fStart.value||'')<=deadline(Y-1)) opts.unshift(Y-1);
+    const Y=yearOf(fStart.value||r.start); const opts=[Y]; if(POOLS.includes(fType.value)&&(fStart.value||'')<=deadline(Y-1,fType.value)) opts.unshift(Y-1);
     const cur=+fCargo.value||r.cargo; fCargo.replaceChildren(...opts.map(y=>h('option',{value:y},y<Y?`${y} (año anterior)`:String(y))));
     fCargo.value=cargoTouched&&opts.includes(cur)?cur:cargoDefault(fType.value,fStart.value);
   }
@@ -696,24 +706,69 @@ function optimizePlan(Y){
   res.segs=best.pick.flatMap(o=>o.segs).filter(g=>g.days.length).map(g=>({type:g.type,start:g.days[0],end:g.days[g.days.length-1],n:g.days.length,note:(orig.get(g.days[0])||orig.get(g.days[g.days.length-1])||{note:''}).note}));
   return res;
 }
+/* Revisión de todo lo planificado en un año: dos propuestas que cumplen las reglas
+   A) mismos días libres que has planificado (solo cambia el tipo de día y, si hace falta, completa periodos);
+   B) trabajando desde fuera los días de teletrabajo: solo se piden los días de oficina, repartidos para gastar
+      el mínimo en todo el año a la vez (por ejemplo, guarda los 5 sueltos para donde más ahorran). */
+function reviewYear(Y){
+  const planE=ix().ents.filter(e=>POOLS.includes(e.type)&&e.cargo===Y&&e.status==='plan');
+  if(!planE.length) return {empty:true};
+  const c=calcYear(Y), now={days:POOLS.reduce((s,p)=>s+c.use[p].plan,0),vac:c.use.vac.plan,ap:c.use.ap.plan,adic:c.use.adic.plan,sueltos:c.clsAll.sueltos,W:[...c.W,...calcNatural(Y).W].filter(w=>w.lv!=='info')};
+  const A=optimizePlan(Y);
+  if(A.ok) A.days=A.segs.reduce((s,g)=>s+countHabiles(g.start,g.end),0);
+  const ids=new Set(planE.map(e=>e.id)), planDays=new Set(); planE.forEach(e=>habilesOf(e).forEach(d=>planDays.add(d)));
+  const noteAt=d=>{ const e=planE.find(x=>x.start<=d&&x.end>=d)||planE[0]; return e?e.note:''; };
+  const bak=state.entries; let B=null;
+  state.entries=bak.filter(e=>!ids.has(e.id)); dirty();
+  try{
+    const need=[...planDays].filter(d=>!entriesOn(d).length&&!isTT(d)).sort();
+    const ttFree=[...planDays].filter(d=>!entriesOn(d).length&&isTT(d)).sort();
+    if(need.length){ B=coverDays(need,Y); B.ttFree=ttFree; B.days=B.cost; B.entries=blocksToEntries(Y,B.blocks,noteAt); }
+    else B={empty:true,ttFree,days:0,cost:0,feasible:true,blocks:[],entries:[]};
+  } finally { state.entries=bak; dirty(); }
+  if(A.ok) A.entries=A.segs.map(g=>({id:uid(),type:g.type,start:g.start,end:g.end,status:'plan',cargo:Y,note:g.note||'',label:''}));
+  return {Y,planE,now,A,B};
+}
+function applyPlan(Y,planE,entries,msg){
+  const old=planE.map(clone), created=[];
+  planE.forEach(e=>remove('entries',e.id));
+  entries.forEach(e=>{ created.push(e.id); upsert('entries',e); });
+  closeDlg(); render(); toast(msg,{label:'Deshacer',fn:()=>{ created.forEach(id=>remove('entries',id)); old.forEach(e=>upsert('entries',e)); render(); }});
+}
 function openOptimizer(Y){
-  const r=optimizePlan(Y), c=calcYear(Y);
-  const firmW=[...c.W,...calcNatural(Y).W].filter(w=>w.lv!=='info');
-  const segItem=(type,start,end,n,ex)=>h('div',{class:'item',style:'cursor:default'},h('span',{class:'sw',style:`background:var(${TYPES[type].cv});width:12px;height:28px`}),h('div',{class:'t'},h('b',null,fmtRange(start,end)),h('span',{class:'small muted'},`${TYPES[type].short==='AP'?'Asuntos particulares':TYPES[type].name} · ${pl(n,'día','días')}${ex||''}`)));
-  if(r.empty){ openDlg(h('h2',null,`Optimizar plan ${Y}`),h('p',null,`No tienes días planificados con cargo a ${Y}. El optimizador solo reorganiza lo planificado; lo concedido y lo solicitado no se toca.`),firmW.length?alertsBox(firmW):null,h('div',{class:'row'},h('span',{class:'spacer'}),h('button',{class:'btn',onclick:closeDlg},'Cerrar'))); return; }
-  if(!r.ok){ openDlg(h('h2',null,`Optimizar plan ${Y}`),h('div',{class:'issues'},r.msg),h('div',{class:'row'},h('span',{class:'spacer'}),h('button',{class:'btn',onclick:closeDlg},'Cerrar'))); return; }
-  if(!r.changes&&!r.extra&&!r.dropped.length){ openDlg(h('h2',null,`Optimizar plan ${Y}`),h('div',{class:'alert info'},'✅ Tu plan ya cumple las reglas: no hace falta cambiar nada.'),firmW.length?h('div',null,h('p',{class:'small'},'Estos avisos vienen de permisos concedidos o solicitados, que el optimizador no toca:'),alertsBox(firmW)):null,h('div',{class:'row'},h('span',{class:'spacer'}),h('button',{class:'btn',onclick:closeDlg},'Cerrar'))); return; }
-  openDlg(h('h2',null,`Optimizar plan ${Y}`),
-    h('p',{class:'small',style:'margin:0'},`Propuesta que cumple las reglas cambiando lo mínimo: ${pl(r.changes,'día cambia','días cambian')} de tipo${r.extra?`, y ${pl(r.extra,'día se añade','días se añaden')} para completar un periodo de 5 días hábiles (sale más barato que pasarte de sueltos)`:''}${r.dropped.length?`; ${pl(r.dropped.length,'día planificado se quita','días planificados se quitan')} por coincidir con permisos ya pedidos`:''}.`),
-    h('div',{class:'chg'},
-      h('div',null,h('h3',{style:'margin:4px 0'},'Ahora'),h('div',{class:'list'},r.planE.map(e=>segItem(e.type,e.start,e.end,habilesOf(e).length)))),
-      h('div',null,h('h3',{style:'margin:4px 0'},'Propuesta'),h('div',{class:'list'},r.segs.map(g=>segItem(g.type,g.start,g.end,countHabiles(g.start,g.end)))))),
-    h('div',{class:'row'},h('button',{class:'btn pri',onclick:()=>{
-      const old=r.planE.map(clone), created=[];
-      r.planE.forEach(e=>remove('entries',e.id));
-      r.segs.forEach(g=>{ const id=uid(); created.push(id); upsert('entries',{id,type:g.type,start:g.start,end:g.end,status:'plan',cargo:Y,note:g.note||'',label:''}); });
-      closeDlg(); render(); toast('Plan optimizado',{label:'Deshacer',fn:()=>{ created.forEach(id=>remove('entries',id)); old.forEach(e=>upsert('entries',e)); render(); }});
-    }},'Aplicar propuesta'),h('span',{class:'spacer'}),h('button',{class:'btn',onclick:closeDlg},'Cancelar')));
+  const r=reviewYear(Y);
+  const segItem=(type,start,end)=>h('div',{class:'item',style:'cursor:default'},h('span',{class:'sw',style:`background:var(${TYPES[type].cv});width:12px;height:28px`}),h('div',{class:'t'},h('b',null,fmtRange(start,end)),h('span',{class:'small muted'},`${type==='ap'?'Asuntos particulares':TYPES[type].name} · ${pl(countHabiles(start,end),'día','días')}`)));
+  const close=h('div',{class:'row'},h('span',{class:'spacer'}),h('button',{class:'btn',onclick:closeDlg},'Cerrar'));
+  if(r.empty){ openDlg(h('h2',null,`Revisar el plan de ${Y}`),h('p',null,`No tienes días planificados con cargo a ${Y}. Planifica tus periodos (por ejemplo con «✦ Planificar periodo») y vuelve aquí: la revisión reorganiza todo lo planificado del año a la vez. Lo concedido y lo solicitado no se toca.`),close); return; }
+  const n=r.now, A=r.A, B=r.B;
+  const aSame=A.ok&&!A.changes&&!A.extra&&!A.dropped.length;
+  const bSaves=B&&!B.empty&&B.feasible&&B.days<(A.ok?A.days:n.days);
+  const bOnlyTT=B&&B.empty&&B.ttFree.length>0;
+  let pick=bSaves||bOnlyTT?'B':'A';
+  const body=h('div');
+  const card=(key,title,lines,ok)=>h('label',{class:'opt',style:`cursor:${ok?'pointer':'default'};${pick===key?'border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 30%,transparent)':''}`},
+    h('input',{type:'radio',name:'optpick',checked:pick===key,disabled:!ok,onchange:()=>{ pick=key; draw(); }}),
+    h('div',{style:'flex:1;min-width:0'},h('b',null,title),...lines.map(l=>h('div',{class:'small muted'},l))));
+  function draw(){
+    const aLines=A.ok?[aSame?'Tu plan ya cumple las reglas: no hay que cambiar nada.':`${pl(A.days,'día','días')} · ${pl(A.changes,'día cambia','días cambian')} de tipo${A.extra?` · ${pl(A.extra,'día más','días más')} para completar un periodo de 5`:''}${A.dropped.length?` · se quitan ${A.dropped.length} que coinciden con permisos ya pedidos`:''}`]:[A.msg];
+    const bLines=!B?['—']:B.empty?[B.ttFree.length?`No hace falta pedir nada: todos los días planificados son de teletrabajo (${B.ttFree.length}). Se quitarían del plan.`:'—']
+      :B.feasible?[`${pl(B.days,'día','días')} (${B.vacUsed} de vacaciones, ${B.apUsed} de asuntos particulares/adicionales, ${B.sueltosUsed} sueltos)${bSaves?` · ahorras ${(A.ok?A.days:n.days)-B.days}`:''}`,`Dejas de pedir ${pl(B.ttFree.length,'día de teletrabajo','días de teletrabajo')} (los trabajas desde allí): ${B.ttFree.slice(0,10).map(fmt).join(', ')}${B.ttFree.length>10?'…':''}. Si en alguno no vas a poder trabajar, elige A.`]
+      :[`No te llega el saldo ni trabajando los días de teletrabajo: harían falta ${B.cost} días.`];
+    const sel=pick==='A'?(A.ok?A.entries:null):(B&&B.feasible?B.entries:null);
+    body.replaceChildren(...[
+      h('div',{class:'calcbox small'},h('b',null,'Ahora: '),`${pl(n.days,'día planificado','días planificados')} (${n.vac} vac., ${n.ap} AP${n.adic?', '+n.adic+' adic.':''}) · sueltos ${n.sueltos}/5 · `,
+        n.W.length?h('span',{style:'color:var(--bad);font-weight:700'},pl(n.W.length,'problema','problemas')):h('span',{style:'color:var(--ok);font-weight:700'},'cumple las reglas')),
+      n.W.length?h('details',null,h('summary',{class:'small'},'Ver problemas'),alertsBox(n.W)):null,
+      card('A','A · Mismos días libres que has planificado',aLines,A.ok&&!aSame),
+      card('B','B · Trabajando desde allí los días de teletrabajo',bLines,!!B&&(B.feasible||B.empty)&&(B.empty?bOnlyTT:true)),
+      sel?h('div',{class:'chg'},
+        h('div',null,h('h3',{style:'margin:4px 0'},'Ahora'),h('div',{class:'list'},r.planE.map(e=>segItem(e.type,e.start,e.end)))),
+        h('div',null,h('h3',{style:'margin:4px 0'},'Propuesta'),h('div',{class:'list'},sel.length?sel.map(e=>segItem(e.type,e.start,e.end)):h('div',{class:'empty'},'Nada que pedir'))))
+        :null,
+      h('div',{class:'row'},h('button',{class:'btn pri',disabled:!sel||(pick==='A'&&aSame),onclick:()=>applyPlan(Y,r.planE,sel,'Plan del año optimizado')},'Aplicar esta propuesta'),h('span',{class:'spacer'}),h('button',{class:'btn',onclick:closeDlg},'Cerrar'))].filter(Boolean));
+  }
+  openDlg(h('h2',null,`Revisar el plan de ${Y}`),h('p',{class:'small muted',style:'margin:0'},'Revisa a la vez todo lo planificado del año (no toca lo concedido ni lo solicitado) y propone cómo pedirlo cumpliendo las reglas y gastando lo mínimo.'),body);
+  draw();
 }
 
 /* ---------- Planificar ---------- */
@@ -732,7 +787,10 @@ function vPlan(v){
   fFrom.onchange=runSim; fTo.onchange=runSim;
   const useTT=ui.useTT!==false;
   const br=bridges(Y,useTT);
+  const nPlan=c.use.vac.plan+c.use.ap.plan+c.use.adic.plan;
   v.append(h('div',{class:'grid'},
+    h('div',{class:'card'},h('div',{class:'row'},h('h2',{style:'margin:0'},`Revisión del plan de ${Y}`),h('span',{class:'spacer'}),h('button',{class:'btn pri sm',onclick:()=>openOptimizer(Y)},'Revisar y optimizar todo el año')),
+      h('p',{class:'small muted',style:'margin:6px 0 0'},nPlan?`Tienes ${pl(nPlan,'día planificado','días planificados')} en ${Y}. Planifica periodo a periodo y, al final, revisa el año entero: la app reparte los días sueltos, los asuntos particulares y los periodos entre todos tus planes a la vez para gastar lo mínimo.`:'Cuando tengas periodos planificados, la revisión los optimiza todos a la vez.')),
     h('div',{class:'card'},h('h2',null,'Simulador de estancia (piso de la playa)'),
       h('p',{class:'small muted',style:'margin-top:0'},'También puedes hacerlo desde Mes o Año con «✦ Planificar periodo»: tocas el primer y el último día. Elige cuándo quieres estar fuera. Los días de teletrabajo los trabajas desde allí; la app calcula qué días pedir para cubrir los de oficina gastando lo mínimo y cumpliendo las reglas (sueltos ≤ 5, periodos ≥ 5 días hábiles seguidos).'),
       h('div',{class:'fg'},h('label',{class:'f'},'Desde',fFrom),h('label',{class:'f'},'Hasta',fTo)),
@@ -762,6 +820,20 @@ function addBridge(o,Y){
   }
   render(); toast(`Planificado: ${o.needs.map(fmt).join(', ')}. Revísalo en el calendario.`);
 }
+/* Convierte los bloques de coverDays en permisos planificados (el bloque «ap» se reparte entre AP y adicionales) */
+function blocksToEntries(Y,blocks,noteOf){
+  const c=calcYear(Y); let apLeft=Math.max(0,c.freePlan.ap); const out=[];
+  for(const b of blocks){
+    const note=noteOf(b.start)||'';
+    if(b.kind==='ap'){
+      const days=[]; for(let d=b.start;d<=b.end;d=add(d,1)) if(isHabil(d)) days.push(d);
+      const nAP=Math.min(apLeft,days.length); apLeft-=nAP;
+      if(nAP) out.push({id:uid(),type:'ap',start:days[0],end:days[nAP-1],status:'plan',cargo:Y,note,label:''});
+      if(nAP<days.length) out.push({id:uid(),type:'adic',start:days[nAP],end:days[days.length-1],status:'plan',cargo:Y,note,label:''});
+    } else out.push({id:uid(),type:'vac',start:b.start,end:b.end,status:'plan',cargo:Y,note,label:''});
+  }
+  return out;
+}
 function simView(r,inDlg){
   if(!r.need.length) return h('div',{class:'alert info'},'No tienes días de oficina en ese rango: ya está cubierto con fines de semana, festivos, teletrabajo y permisos.');
   const K={per:['Periodo de vacaciones','--vac'],suelto:['Vacaciones sueltas','--vac'],ap:['Asuntos particulares','--ap'],merge:['Vacaciones (se unen a un periodo ya pedido)','--vac']};
@@ -777,15 +849,7 @@ function simView(r,inDlg){
       h('div',{class:'t'},h('b',null,fmtRange(b.start,b.end)),h('span',{class:'small muted'},`${K[b.kind][0]} · ${pl(b.days,'día hábil','días hábiles')}`))))),
     h('p',{class:'hint',style:'margin:0'},'Pedir vacaciones solo los días de oficina (sin los de teletrabajo) hace que no sean 5 hábiles seguidos: cuentan como sueltos, y solo hay 5 al año. Por eso a veces conviene un periodo completo aunque incluya días de teletrabajo.'),
     h('div',{class:'row'},h('button',{class:'btn pri',disabled:!r.feasible,onclick:()=>{
-      const c=calcYear(r.Y); let adicLeft=Math.max(0,c.freePlan.adic), apLeft=Math.max(0,c.freePlan.ap);
-      for(const b of r.blocks){
-        if(b.kind==='ap'){ // repartir entre AP y adicionales
-          const days=[]; for(let d=b.start;d<=b.end;d=add(d,1)) if(isHabil(d)) days.push(d);
-          const nAP=Math.min(apLeft,days.length); apLeft-=nAP;
-          if(nAP) upsert('entries',{id:uid(),type:'ap',start:days[0],end:days[nAP-1],status:'plan',cargo:r.Y,note:'Playa',label:''});
-          if(nAP<days.length){ upsert('entries',{id:uid(),type:'adic',start:days[nAP],end:days[days.length-1],status:'plan',cargo:r.Y,note:'Playa',label:''}); adicLeft-=days.length-nAP; }
-        } else upsert('entries',{id:uid(),type:'vac',start:b.start,end:b.end,status:'plan',cargo:r.Y,note:'Playa',label:''});
-      }
+      blocksToEntries(r.Y,r.blocks,()=>'Playa').forEach(e=>upsert('entries',e));
       if(inDlg) closeDlg(); render(); toast('Añadido como planificado. Cámbialo a «Solicitado» cuando lo pidas en el portal.');
     }},'Añadir al calendario como planificado')));
   return box;
@@ -809,7 +873,7 @@ function vList(v){
       h('button',{class:'btn',onclick:exportICS},'Calendario (.ics)'),h('button',{class:'btn',onclick:exportCSV},'Excel (.csv)'),h('button',{class:'btn',onclick:exportJSON},'Copia de seguridad (.json)')),
       h('p',{class:'hint'},'El .ics se importa en Google Calendar u Outlook. El .csv usa punto y coma para Excel en español.'))));
 }
-function download(name,text,type){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; a.rel='noopener'; document.body.append(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500); }
+function download(name,text,type){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; a.rel='noopener noreferrer'; document.body.append(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500); }
 /* ICS: escapa \ ; , y saltos de línea para que un texto no pueda crear campos nuevos */
 const icsEsc=s=>String(s??'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n|\r/g,'\\n');
 /* CSV: una celda que empieza por = + - @ (o tabulador/retorno) se exporta con un apóstrofo delante para que Excel no la ejecute como fórmula */
@@ -829,10 +893,15 @@ function exportJSON(){ download(`vacaciones-copia-${today()}.json`,JSON.stringif
 /* ---------- Ajustes ---------- */
 function vSettings(v){
   const s=state.settings, Y=ui.year, A=allowance(Y);
-  const fAnt=h('input',{type:'date',value:s.antig||''}), fMode=h('select',null,h('option',{value:'vac'},'Se suman a las vacaciones (como muestra el portal)'),h('option',{value:'sep'},'Bolsa aparte (código 190)')), fPlazo=h('select',null,h('option',{value:'ene'},'31 de enero del año siguiente (Resolución 14-4-2026)'),h('option',{value:'feb'},'Último día de febrero del año siguiente (si tu calendario lo amplía)'));
-  fMode.value=s.adicMode; fPlazo.value=s.plazo;
-  const saveS=()=>{ state.settings=Object.assign({},s,{antig:fAnt.value,adicMode:fMode.value,plazo:fPlazo.value,updatedAt:nowIso()}); save(); render(); toast('Ajustes guardados'); };
-  [fAnt,fMode,fPlazo].forEach(x=>x.onchange=saveS);
+  const fAnt=h('input',{type:'date',value:s.antig||''}), fMode=h('select',null,h('option',{value:'vac'},'Se suman a las vacaciones (como muestra el portal)'),h('option',{value:'sep'},'Bolsa aparte (código 190)'))
+  fMode.value=s.adicMode;
+  const saveS=()=>{ state.settings=Object.assign({},s,{antig:fAnt.value,adicMode:fMode.value,updatedAt:nowIso()}); save(); render(); toast('Ajustes guardados'); };
+  [fAnt,fMode].forEach(x=>x.onchange=saveS);
+  const setPlazo=(p,v)=>{ state.settings=Object.assign({},state.settings,{plazos:Object.assign({},state.settings.plazos,{[p]:v}),updatedAt:nowIso()}); save(); render(); toast('Plazo guardado'); };
+  const plazoRow=(p,label)=>{ const inp=h('input',{type:'date',value:deadline(Y,p),min:`${Y+1}-01-01`,max:`${Y+1}-12-31`});
+    inp.onchange=()=>{ if(isoOr(inp.value,null)&&yearOf(inp.value)===Y+1) setPlazo(p,inp.value.slice(5)); else render(); };
+    return h('div',{class:'opt',style:'flex-wrap:wrap'},h('label',{class:'f',style:'flex:1;min-width:200px'},label,inp),
+      h('div',{class:'row'},h('button',{class:'btn sm'+(plazoMd(p)==='01-31'?' pri':''),onclick:()=>setPlazo(p,'01-31')},'31 de enero'),h('button',{class:'btn sm'+(plazoMd(p)==='finfeb'?' pri':''),onclick:()=>setPlazo(p,'finfeb')},'Último día de febrero'))); };
   const yc=yearCfg(Y)||{id:'y'+Y,year:Y};
   const ov=k=>{ const i=h('input',{type:'number',min:0,max:60,value:yc[k]??'',placeholder:String(A.calc[k])}); i.onchange=()=>{ const r=Object.assign({},yearCfg(Y)||{id:'y'+Y,year:Y}); r[k]=i.value===''?null:+i.value; upsert('yearCfg',r); render(); }; return i; };
   const calcTxt=[`Vacaciones: 22${A.adicCalc&&s.adicMode==='vac'?' + '+A.adicCalc+' por antigüedad':''} = ${A.calc.vac}`,
@@ -851,8 +920,10 @@ function vSettings(v){
   const nfD=h('input',{type:'date'}), nfN=h('input',{type:'text',placeholder:'Nombre del festivo'});
   v.append(h('div',{class:'grid'},
     h('div',{class:'card'},h('h2',null,'Tus datos de servicio'),
-      h('div',{class:'fg'},h('label',{class:'f'},'Fecha de antigüedad (servicios reconocidos)',fAnt),h('label',{class:'f'},'Días adicionales por antigüedad',fMode),h('label',{class:'f full'},'Plazo para gastar los días del año anterior',fPlazo)),
-      h('p',{class:'hint'},'La Resolución de 14 de abril de 2026 fija el 31 de enero. Si en el Ministerio os lo han ampliado a febrero, cámbialo aquí.')),
+      h('div',{class:'fg'},h('label',{class:'f'},'Fecha de antigüedad (servicios reconocidos)',fAnt),h('label',{class:'f'},'Días adicionales por antigüedad',fMode),),
+      h('h3',null,`Hasta cuándo se pueden disfrutar en ${Y+1} los días de ${Y}`),
+      h('div',{class:'grid',style:'gap:8px'},plazoRow('vac','Vacaciones'),plazoRow('ap','Asuntos particulares (libre disposición)'),plazoRow('adic','Vacaciones adicionales por antigüedad')),
+      h('p',{class:'hint'},'Se guarda el día y el mes, y vale para todos los años. La Resolución de 14 de abril de 2026 dice 31 de enero; pon lo que diga el portal del Ministerio.')),
     h('div',{class:'card'},h('h2',null,`Días que te corresponden en ${Y}`),
       h('div',{class:'calcbox small'},calcTxt.map(x=>h('div',null,x))),
       h('p',{class:'hint'},'Si el portal dice otra cosa, escribe aquí lo que pone el portal y manda eso. Déjalo vacío para usar el cálculo.'),
@@ -967,7 +1038,7 @@ function importFestDlg(Y){
     catch(e){ out.replaceChildren(h('div',{class:'alert warn'},'El navegador no deja leer la web del Ayuntamiento directamente. Pulsa «Descargar el .ics», guárdalo y elígelo en «Abrir archivo».')); } };
   openDlg(h('h2',null,`Importar festivos ${Y}`),
     h('div',{class:'calcbox small'},h('b',null,'Madrid capital (recomendado): '),'el Ayuntamiento publica cada año en datos abiertos un calendario .ics con los 14 festivos (nacionales, autonómicos y locales).',
-      h('div',{class:'row',style:'margin-top:8px'},url?h('button',{class:'btn sm pri',onclick:tryFetch},`Traer ${Y} del Ayuntamiento`):null,url?h('a',{class:'btn sm',href:url,target:'_blank',rel:'noopener'},'Descargar el .ics'):null,h('a',{class:'btn sm',href:MADRID_CAT,target:'_blank',rel:'noopener'},'Ver todos los años'))),
+      h('div',{class:'row',style:'margin-top:8px'},url?h('button',{class:'btn sm pri',onclick:tryFetch},`Traer ${Y} del Ayuntamiento`):null,url?h('a',{class:'btn sm',href:url,target:'_blank',rel:'noopener noreferrer'},'Descargar el .ics'):null,h('a',{class:'btn sm',href:MADRID_CAT,target:'_blank',rel:'noopener noreferrer'},'Ver todos los años'))),
     h('label',{class:'f'},'Abrir archivo (.ics del Ayuntamiento, .csv de datos abiertos o texto)',file),
     h('label',{class:'f'},'O pega el texto (BOE, BOCM, web…)',ta),
     out,
@@ -978,7 +1049,7 @@ function normCard(){
     h('ul',{class:'small'},
       h('li',null,'Resolución de 14 de abril de 2026, de la Secretaría de Estado de Función Pública (BOE 15-4-2026), instrucciones sobre jornada y horarios de la AGE; sustituye a la de 28-2-2019.'),
       h('li',null,'Vacaciones: 22 días hábiles por año completo (sábados inhábiles), o la parte proporcional. Con 15, 20, 25 y 30 años de servicio: 23, 24, 25 y 26 días, desde el día siguiente a cumplirlos.'),
-      h('li',null,'Se disfrutan dentro del año y hasta el 31 de enero del siguiente, en periodos mínimos de 5 días hábiles consecutivos; hasta 5 días hábiles al año pueden ir sueltos. Al menos la mitad, entre el 16 de junio y el 15 de septiembre, salvo que el calendario laboral diga otra cosa.'),
+      h('li',null,'Se disfrutan dentro del año y hasta el 31 de enero del siguiente (en Ajustes puedes poner otra fecha para cada tipo de día, p. ej. el último día de febrero), en periodos mínimos de 5 días hábiles consecutivos; hasta 5 días hábiles al año pueden ir sueltos. Al menos la mitad, entre el 16 de junio y el 15 de septiembre, salvo que el calendario laboral diga otra cosa.'),
       h('li',null,'Asuntos particulares: 6 días; 2 más desde el día siguiente al sexto trienio y 1 más por cada trienio a partir del octavo. No se acumulan a los periodos de vacaciones, sí a los días sueltos. Si no se pueden disfrutar en el año, hasta el 31 de enero.'),
       h('li',null,'24 y 31 de diciembre: oficinas cerradas. Si caen en sábado o festivo, 2 días más de permiso. Si algún festivo nacional no sustituible cae en sábado, 1 día más (máximo uno al año).'),
       h('li',null,'Enfermedad sin baja (código 120): hasta 4 días por año natural, máximo 3 seguidos, con justificante o declaración responsable.'),

@@ -4,7 +4,7 @@
 // - Seguridad: solo guarda y sirve archivos de la propia app (carpeta /vacaciones/) en su propia caché
 //   «vacaciones-…»; nunca toca ni lee las cachés de otras apps de carlosmera10.github.io.
 // - Si cambias este archivo o cualquier archivo de la app, sube el número de CACHE.
-const CACHE = "vacaciones-v4";
+const CACHE = "vacaciones-v5";
 const FILES = ["./", "index.html", "app.js", "theme.js", "styles.css", "app.webmanifest", "icon-192.png", "icon-512.png"];
 const SCOPE = new URL(self.registration.scope).pathname; // p. ej. /vacaciones/
 

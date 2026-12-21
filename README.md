@@ -14,6 +14,7 @@ Publicada en https://carlosmera10.github.io/vacaciones/
 | `theme.js` | Protección contra iframes y tema claro/oscuro (se carga primero) |
 | `styles.css` | Estilos |
 | `sw.js` | Service worker (uso sin conexión). **Si cambias cualquier archivo, sube el número de `CACHE`** |
+| `tools/actualizar-huellas.py` | Recalcula las huellas SHA-256 (integrity y CSP). **Ejecútalo después de cada cambio de código** |
 | `tests/security_test.py` | Prueba automática de seguridad y de uso normal |
 | `.github/workflows/seguridad.yml` | Ejecuta la prueba en GitHub en cada cambio |
 
@@ -43,7 +44,7 @@ No usa librerías, tipografías ni código de terceros: todo está en este repos
 **Protecciones**
 - Todo el texto (lo que escribes, copias importadas, datos sincronizados, archivos de festivos, texto pegado) se pinta como texto, nunca como HTML. Los enlaces solo pueden ser http, https o mailto.
 - Las copias y los datos sincronizados se validan campo a campo; lo que no encaja se descarta.
-- Política de seguridad (CSP) en `index.html`: solo se ejecutan `app.js` y `theme.js`, sin código en línea, y solo se conecta a los dominios de arriba. No hace falta mantener huellas SHA-256: el código está en archivos aparte.
+- Política de seguridad (CSP) en `index.html`: solo se ejecutan `app.js` y `theme.js` (con sus huellas SHA-256), sin código en línea, y solo se conecta a los dominios de arriba. Los tres archivos propios llevan además `integrity`: si alguien los cambiara, el navegador no los cargaría.
 - No funciona dentro de un iframe de otra web (protección contra clickjacking).
 - Exportación a CSV: las celdas que empiezan por `=`, `+`, `-` o `@` llevan un apóstrofo para que Excel no las ejecute. Exportación ICS: los textos se escapan.
 - El service worker solo guarda y sirve archivos de `/vacaciones/` en su propia caché.
@@ -64,7 +65,15 @@ python -m playwright install chromium
 python tests/security_test.py
 ```
 
+**Al cambiar el código**
+1. `python tools/actualizar-huellas.py` (si no, el navegador bloquea el archivo cambiado y la app no arranca).
+2. Sube el número de `CACHE` en `sw.js` para que el móvil se actualice.
+3. `python tests/security_test.py` en local y, tras publicar, comprueba que «Prueba de seguridad» sale en verde en Actions.
+
+La prueba abre la app en su dirección real (`https://carlosmera10.github.io/vacaciones/`, sirviendo los archivos del repositorio) y repite los ataques dos veces: con la CSP desactivada (prueba la limpieza de datos por sí sola) y activada (prueba que bloquea el código metido a la fuerza y los envíos a otras webs).
+
 **Riesgos que no se pueden eliminar desde la app**
 - Todas las apps de `carlosmera10.github.io` comparten origen: si otra app tuviera un fallo, podría usar las llaves de esta mientras está abierta (aunque no copiarlas) y leer tus datos de vacaciones. La única separación completa es publicar cada app en un origen distinto.
 - GitHub no permite limitar un token a un solo Gist: el token puede leer y cambiar todos tus Gists (los de las otras apps van cifrados con su propia contraseña).
+- Extensiones del navegador o un móvil con virus pueden leer lo que se ve en pantalla y lo guardado; eso queda fuera del alcance de la app.
 - GitHub Pages no permite cabeceras de seguridad propias; la CSP va en `<meta>`, que cubre casi todo salvo `frame-ancestors` (por eso la protección contra iframes se hace por código).
